@@ -2,7 +2,8 @@ package com.shophub.product.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.Type;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -78,14 +79,17 @@ public class Product {
     @Column(name = "minimum_order_qty")
     private Integer minimumOrderQty;
 
-    @Column(columnDefinition = "JSONB")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
     private String dimensions;
 
-    @Column(columnDefinition = "JSONB")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
     private String meta;
 
     // pgvector embedding column (1536 dimensions for nomic-embed-text)
-    @Column(columnDefinition = "vector(1536)")
+    // insertable=false: sync does not populate embeddings; they are set by the embedding pipeline
+    @Column(name = "embedding", columnDefinition = "vector(1536)", insertable = false, updatable = false)
     private String embedding;
 
     @Column(name = "synced_at")

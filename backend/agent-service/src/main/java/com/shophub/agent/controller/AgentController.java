@@ -27,9 +27,16 @@ public class AgentController {
      */
     @PostMapping("/chat")
     public ResponseEntity<Map<String, Object>> chat(@RequestBody Map<String, Object> request) {
-        Long userId = request.get("userId") != null ? ((Number) request.get("userId")).longValue() : 1L;
-        Long conversationId = request.get("conversationId") != null
-            ? ((Number) request.get("conversationId")).longValue() : null;
+        Long userId = 1L;
+        if (request.get("userId") != null) {
+            Object uid = request.get("userId");
+            userId = uid instanceof Number ? ((Number) uid).longValue() : Long.parseLong(uid.toString());
+        }
+        Long conversationId = null;
+        if (request.get("conversationId") != null) {
+            Object cid = request.get("conversationId");
+            conversationId = cid instanceof Number ? ((Number) cid).longValue() : Long.parseLong(cid.toString());
+        }
         String message = (String) request.get("message");
 
         if (message == null || message.isBlank()) {

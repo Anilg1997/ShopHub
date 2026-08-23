@@ -1,6 +1,6 @@
 # 🛍️ ShopHub — AI-Powered E-Commerce Platform
 
-A full-stack microservices e-commerce platform with an **autonomous AI Shopping Agent** that doesn't just answer questions — it detects and resolves order issues automatically.
+A full-stack microservices e-commerce platform with an **autonomous AI Shopping Agent** that goes beyond answering questions — it proactively detects and resolves order issues automatically.
 
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?style=flat&logo=springboot&logoColor=white)
@@ -14,12 +14,12 @@ A full-stack microservices e-commerce platform with an **autonomous AI Shopping 
 
 ## 🤖 What Makes This Different
 
-Most "AI shopping assistant" demos are just RAG chatbots that answer questions. ShopHub's agent **takes autonomous corrective action**:
+ShopHub's agent **takes autonomous corrective action** — a significant advancement over typical RAG chatbots:
 
 - **Payment fails?** → The agent automatically retries the payment and notifies the customer
 - **Item goes out of stock after order?** → The agent finds similar in-stock alternatives using vector similarity search
 - **Delivery delayed?** → The agent generates a discount code and sends a compensation notification
-- **Can't resolve?** → The agent honestly escalates to human support (not every problem should be auto-fixed)
+- **Complex issues?** → The agent intelligently escalates to human support for issues requiring human judgment
 
 This is event-driven automation — the agent subscribes to Kafka topics (`order.payment-failed`, `order.delivery-delayed`, `order.stock-out`) and proactively resolves issues **without the customer needing to open a chat window**.
 

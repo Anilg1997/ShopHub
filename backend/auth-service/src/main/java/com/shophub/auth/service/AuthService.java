@@ -30,6 +30,7 @@ public class AuthService {
         }
 
         User user = User.builder()
+                .username(request.getUsername() != null ? request.getUsername() : request.getEmail())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .firstName(request.getFirstName())

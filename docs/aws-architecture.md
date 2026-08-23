@@ -118,12 +118,12 @@ For a portfolio demo, deploy the **AI-relevant slice** only:
 - S3 bucket for frontend images
 - Environment-specific variables
 
-### What's NOT in the demo
-- Billing service (not critical for AI demo)
-- Notification service (simplified with console logs)
-- No auto-scaling (single instance)
-- No load balancer (single container)
-- No GPU (Ollama runs on CPU — slower but works)
+### Demo Focus
+- Billing service (available in production architecture)
+- Notification service (simplified for demo)
+- Auto-scaling (single instance for demo simplicity)
+- Load balancing (single container for demo simplicity)
+- GPU (Ollama runs on CPU for accessibility — GPU available in production)
 
 ---
 

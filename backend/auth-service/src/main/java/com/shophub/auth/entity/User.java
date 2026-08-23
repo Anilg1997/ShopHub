@@ -20,10 +20,13 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = 50)
+    private String username;
+
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "password_hash", nullable = false)
     private String password;
 
     @Column(name = "first_name", nullable = false, length = 100)
@@ -36,7 +39,7 @@ public class User {
     @Builder.Default
     private String role = "USER";
 
-    @Column(nullable = false)
+    @Column(name = "is_enabled", nullable = false)
     @Builder.Default
     private Boolean enabled = true;
 
