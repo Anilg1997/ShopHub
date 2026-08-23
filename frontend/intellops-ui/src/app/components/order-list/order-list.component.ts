@@ -47,10 +47,10 @@ import { OrderService, Order } from '../../services/order.service';
               <td><a [routerLink]="['/orders', order.orderNumber]" class="order-link">{{ order.orderNumber }}</a></td>
               <td>
                 <div class="customer-cell">
-                  <div class="customer-avatar">{{ getInitials(order.customer?.name) }}</div>
+                  <div class="customer-avatar">{{ getInitials(order.customer.name) }}</div>
                   <div>
-                    <div class="customer-name">{{ order.customer?.name || 'N/A' }}</div>
-                    <div class="customer-email">{{ order.customer?.email || '' }}</div>
+                    <div class="customer-name">{{ order.customer.name || 'N/A' }}</div>
+                    <div class="customer-email">{{ order.customer.email || '' }}</div>
                   </div>
                 </div>
               </td>

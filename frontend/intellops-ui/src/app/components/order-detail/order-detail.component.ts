@@ -60,8 +60,8 @@ import { ToastService } from '../../services/notification/toast.service';
 
       <!-- Line Items -->
       <div class="card" style="margin-top: 1.5rem;">
-        <h3><i class="fas fa-box"></i> Line Items ({{ order.lineItems?.length || 0 }})</h3>
-        <table class="table" *ngIf="order.lineItems?.length">
+        <h3><i class="fas fa-box"></i> Line Items ({{ order.lineItems.length || 0 }})</h3>
+        <table class="table" *ngIf="order.lineItems.length">
           <thead>
             <tr><th>Product</th><th>SKU</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
           </thead>
