@@ -11,19 +11,20 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.intellops</groupId>
-    <artifactId>intellops-platform</artifactId>
+    <groupId>com.shophub</groupId>
+    <artifactId>shophub-platform</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>IntelliOps</name>
-    <description>AI-Powered Enterprise Operations Co-Pilot</description>
+    <name>ShopHub</name>
+    <description>AI-Powered E-Commerce Platform with Autonomous Shopping Agent</description>
 
     <modules>
+        <module>backend/gateway-service</module>
         <module>backend/auth-service</module>
+        <module>backend/product-service</module>
         <module>backend/order-service</module>
-        <module>backend/inventory-service</module>
-        <module>backend/ai-copilot-service</module>
+        <module>backend/agent-service</module>
         <module>backend/billing-service</module>
         <module>backend/notification-service</module>
     </modules>

@@ -17,7 +17,7 @@ import {
  * Toggle with the MOCK_ENABLED flag below. When false, requests pass through
  * to the real backend (for docker-compose or production deployments).
  */
-const MOCK_ENABLED = true;
+const MOCK_ENABLED = false; // Set to true for demo without backend, false for local development with docker-compose
 const SIMULATED_DELAY_MS = 150;
 
 /** Fake JWT token for the mock auth flow. */
@@ -249,30 +249,22 @@ export class MockInterceptor implements HttpInterceptor {
       return ok(results.slice(0, limit));
     }
 
-    // ── Copilot ─────────────────────────────────────────────────────────────
-    if (matchUrl(url, /\/api\/v1\/copilot\/health$/)) {
-      return ok({ status: 'UP', model: 'mock-llama3.2:3b', ragEnabled: true });
-    }
-    if (matchUrl(url, /\/api\/v1\/copilot\/chat$/) && req.method === 'POST') {
+    // ── Agent (AI Shopping Agent) ──────────────────────────────────────────
+    if (matchUrl(url, /\/api\/v1\/agent\/chat$/) && req.method === 'POST') {
       const body = req.body as any;
       const message = (body.message || '').toLowerCase();
       let response = '';
       if (message.includes('order') && message.includes('hold')) {
-        response = 'Order ORD-1001 (Acme Corporation, $6,803.97) is currently on **STOCK_HOLD**. SKU SRV-RACK-42U has only 8 units in stock. Recommend contacting procurement for restock ETA and notifying the customer.';
+        response = 'Order ORD-1001 is currently on **STOCK_HOLD**. Recommend contacting procurement for restock ETA and notifying the customer.';
       } else if (message.includes('inventory') || message.includes('stock')) {
-        response = 'Current inventory status: 12 products tracked across electronics, furniture, and accessories. 4 items are near reorder threshold: SRV-RACK-42U (8 units), FW-APPL-1U (12), SRV-BLADE-M7 (6), UPS-3KVA (18).';
+        response = 'Current inventory status: 12 products tracked across electronics, furniture, and accessories.';
       } else if (message.includes('bill') || message.includes('invoice') || message.includes('overdue')) {
-        response = 'There is 1 overdue invoice: INV-2009 for Umbrella Corp ($5,349.97, 5 days overdue). Payment was partial. 6 invoices are pending payment totaling $40,283.89.';
-      } else if (message.includes('recent') || message.includes('status')) {
-        response = 'Recent order activity:\n- ORD-1007 (Stark Industries): Confirmed, $18,249.97\n- ORD-1005 (Globex): Pending payment, $9,720.00\n- ORD-1004 (Acme): Processing at WH-NORTH-A12, $9,611.98\n- ORD-1002 (Globex): Shipped via Express, $7,235.87';
+        response = 'There is 1 overdue invoice: INV-2009. 6 invoices are pending payment.';
       } else {
-        response = `I can help with orders, inventory, billing, and operational queries. Try asking:\n- "Why is order ORD-1001 on hold?"\n- "Show me low stock items"\n- "Are there any overdue invoices?"\n- "What are the recent order statuses?"`;
+        response = `I can help with orders, inventory, billing, and operational queries.`;
       }
       const convId = body.conversationId || `conv-${Date.now()}`;
       return ok({ response, conversationId: convId });
-    }
-    if (matchUrl(url, /\/api\/v1\/copilot\/conversations$/)) {
-      return ok(MOCK_CONVERSATIONS.filter(c => c.userId === 'web-user'));
     }
 
     // ── Health checks ───────────────────────────────────────────────────────

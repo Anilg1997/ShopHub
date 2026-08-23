@@ -9,8 +9,8 @@ spring:
   security:
     enabled: false
 
-app:
-  jwt:
-    secret: test-secret-key-which-is-at-least-256-bits-long-for-hs256-algorithm
-    expiration: 3600000
-    refresh-token-expiration: 86400000
+jwt:
+  secret: test-secret-key-which-is-at-least-256-bits-long-for-hs256-algorithm
+  expiration: 3600000
+  refresh-expiration: 86400000
+  issuer: test

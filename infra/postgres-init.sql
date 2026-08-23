@@ -84,14 +84,46 @@ CREATE INDEX IF NOT EXISTS idx_reviews_product ON product_reviews(product_id);
 -- ═══════════════════════════════════════════════════════════════
 -- ORDER SERVICE TABLES
 -- ═══════════════════════════════════════════════════════════════
+
+-- Customers table (used by order-service for order management)
+CREATE TABLE IF NOT EXISTS customers (
+    id BIGSERIAL PRIMARY KEY,
+    customer_number VARCHAR(50) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(50),
+    address TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_customers_email ON customers(email);
+
+-- Order-service products table (local product catalog for orders)
+CREATE TABLE IF NOT EXISTS order_products (
+    id BIGSERIAL PRIMARY KEY,
+    sku VARCHAR(100) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(12, 2) NOT NULL,
+    category VARCHAR(100),
+    stock_quantity INTEGER NOT NULL DEFAULT 0,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP
+);
+
+-- Orders table
 CREATE TABLE IF NOT EXISTS orders (
     id BIGSERIAL PRIMARY KEY,
-    order_number VARCHAR(20) UNIQUE NOT NULL,
+    order_number VARCHAR(50) UNIQUE NOT NULL,
+    customer_id BIGINT REFERENCES customers(id),
     user_id BIGINT REFERENCES users(id),
-    status VARCHAR(20) DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED')),
-    subtotal DECIMAL(10,2) NOT NULL,
-    tax_amount DECIMAL(10,2) DEFAULT 0,
-    total_amount DECIMAL(10,2) NOT NULL,
+    status VARCHAR(30) DEFAULT 'PENDING',
+    status_reason VARCHAR(255),
+    total_amount DECIMAL(12,2) DEFAULT 0,
+    tax_amount DECIMAL(12,2) DEFAULT 0,
+    subtotal DECIMAL(10,2),
     shipping_address TEXT,
     payment_method VARCHAR(50),
     payment_status VARCHAR(20) DEFAULT 'PENDING',
@@ -101,6 +133,20 @@ CREATE TABLE IF NOT EXISTS orders (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Order line items (used by order-service)
+CREATE TABLE IF NOT EXISTS order_line_items (
+    id BIGSERIAL PRIMARY KEY,
+    order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    product_id BIGINT,
+    product_title VARCHAR(200),
+    product_thumbnail TEXT,
+    quantity INTEGER NOT NULL,
+    unit_price DECIMAL(12,2) NOT NULL,
+    subtotal DECIMAL(12,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Also create order_items as an alias (some services use this name)
 CREATE TABLE IF NOT EXISTS order_items (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT REFERENCES orders(id) ON DELETE CASCADE,
@@ -112,9 +158,11 @@ CREATE TABLE IF NOT EXISTS order_items (
     subtotal DECIMAL(10,2) NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_number ON orders(order_number);
+CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_line_items(order_id);
 
 -- ═══════════════════════════════════════════════════════════════
 -- AGENT SERVICE TABLES
@@ -183,6 +231,34 @@ CREATE TABLE IF NOT EXISTS invoices (
     payment_method VARCHAR(50),
     paid_at TIMESTAMP,
     due_date DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ═══════════════════════════════════════════════════════════════
+-- NOTIFICATION SERVICE TABLES
+-- ═══════════════════════════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS notifications (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT,
+    type VARCHAR(50) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    message TEXT,
+    order_number VARCHAR(50),
+    status VARCHAR(20) DEFAULT 'UNREAD',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ═══════════════════════════════════════════════════════════════
+-- ORDER AUDIT LOG
+-- ═══════════════════════════════════════════════════════════════
+CREATE TABLE IF NOT EXISTS order_audit_log (
+    id BIGSERIAL PRIMARY KEY,
+    order_id BIGINT REFERENCES orders(id),
+    action VARCHAR(50) NOT NULL,
+    previous_status VARCHAR(30),
+    new_status VARCHAR(30),
+    notes TEXT,
+    performed_by VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

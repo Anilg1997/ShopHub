@@ -1,58 +1,40 @@
 server:
-  port: 8084
+  port: 8085
 
 spring:
   application:
     name: billing-service
-
   profiles:
-    active: default
-
+    active: ${SPRING_PROFILES_ACTIVE:local}
   datasource:
-    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
-    username: INTELLOPS_BILLING
-    password: Billing@2024
-    driver-class-name: oracle.jdbc.OracleDriver
-    hikari:
-      maximum-pool-size: 10
-      minimum-idle: 3
-
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/shophub}
+    username: ${SPRING_DATASOURCE_USERNAME:shophub}
+    password: ${SPRING_DATASOURCE_PASSWORD:shophub_secret}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.OracleDialect
-
+        dialect: org.hibernate.dialect.PostgreSQLDialect
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
       group-id: billing-service
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       auto-offset-reset: earliest
-      properties:
-        spring.json.trusted.packages: com.intellops.order.events
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
 
 logging:
   level:
-    com.intellops: DEBUG
----
-spring:
-  config:
-    activate:
-      on-profile: docker
-  datasource:
-    url: jdbc:oracle:thin:@oracle-xe:1521/XEPDB1
-  kafka:
-    bootstrap-servers: kafka:9092
+    com.shophub.billing: INFO
