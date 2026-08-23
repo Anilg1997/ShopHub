@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -61,6 +61,36 @@ import { CartComponent } from '../cart/cart.component';
               <i class="fas fa-shopping-cart"></i>
               <span class="cart-count" *ngIf="cartService.itemCount() > 0">{{ cartService.itemCount() }}</span>
             </button>
+
+            <!-- Operations Menu -->
+            <div class="ops-menu">
+              <button class="ops-btn" (click)="showOpsMenu.set(!showOpsMenu())" title="Operations">
+                <i class="fas fa-grip"></i>
+              </button>
+              <div class="ops-dropdown" *ngIf="showOpsMenu()">
+                <div class="ops-dropdown-header">Operations</div>
+                <a routerLink="/dashboard" (click)="showOpsMenu.set(false)">
+                  <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a routerLink="/orders" (click)="showOpsMenu.set(false)">
+                  <i class="fas fa-receipt"></i> Orders
+                </a>
+                <a routerLink="/inventory" (click)="showOpsMenu.set(false)">
+                  <i class="fas fa-boxes-stacked"></i> Inventory
+                </a>
+                <a routerLink="/copilot" (click)="showOpsMenu.set(false)">
+                  <i class="fas fa-comments"></i> AI Co-Pilot
+                </a>
+                <a routerLink="/feed" (click)="showOpsMenu.set(false)">
+                  <i class="fas fa-stream"></i> Activity Feed
+                </a>
+                <a routerLink="/health" (click)="showOpsMenu.set(false)">
+                  <i class="fas fa-heart-pulse"></i> Health
+                </a>
+              </div>
+            </div>
+
+            <!-- User Menu -->
             <div class="user-menu" *ngIf="authService.user() as user">
               <div class="user-avatar-sm">
                 <img *ngIf="user.image" [src]="user.image" [alt]="user.firstName">
@@ -69,6 +99,24 @@ import { CartComponent } from '../cart/cart.component';
               <div class="user-dropdown">
                 <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
                 <span class="user-email">{{ user.email }}</span>
+                <div class="dropdown-divider"></div>
+                <a routerLink="/dashboard" class="dropdown-link">
+                  <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a routerLink="/orders" class="dropdown-link">
+                  <i class="fas fa-receipt"></i> My Orders
+                </a>
+                <div class="dropdown-divider" *ngIf="authService.isAdmin()"></div>
+                <div class="dropdown-section" *ngIf="authService.isAdmin()">
+                  <span class="dropdown-section-title">Admin</span>
+                </div>
+                <a routerLink="/admin/users" class="dropdown-link" *ngIf="authService.isAdmin()">
+                  <i class="fas fa-users-gear"></i> Manage Users
+                </a>
+                <a routerLink="/admin/settings" class="dropdown-link" *ngIf="authService.isAdmin()">
+                  <i class="fas fa-cog"></i> Settings
+                </a>
+                <div class="dropdown-divider"></div>
                 <button class="logout-btn" (click)="authService.logout()">
                   <i class="fas fa-right-from-bracket"></i> Sign Out
                 </button>
@@ -98,18 +146,21 @@ import { CartComponent } from '../cart/cart.component';
               <h4>Shop</h4>
               <a routerLink="/products">All Products</a>
               <a routerLink="/categories">Categories</a>
+              <a routerLink="/cart">Cart</a>
+              <a routerLink="/wishlist">Wishlist</a>
+            </div>
+            <div class="footer-col">
+              <h4>Management</h4>
+              <a routerLink="/dashboard">Dashboard</a>
+              <a routerLink="/orders">Orders</a>
+              <a routerLink="/inventory">Inventory</a>
+              <a routerLink="/feed">Activity Feed</a>
             </div>
             <div class="footer-col">
               <h4>Support</h4>
-              <a href="#">Help Center</a>
-              <a href="#">Shipping Info</a>
-              <a href="#">Returns</a>
-            </div>
-            <div class="footer-col">
-              <h4>Company</h4>
-              <a href="#">About Us</a>
-              <a href="#">Careers</a>
-              <a href="#">Privacy</a>
+              <a routerLink="/agent">AI Agent</a>
+              <a routerLink="/copilot">AI Co-Pilot</a>
+              <a routerLink="/health">System Health</a>
             </div>
           </div>
         </div>
@@ -252,11 +303,62 @@ import { CartComponent } from '../cart/cart.component';
     [data-theme="dark"] .header-nav a.active { background: var(--primary-50); color: var(--primary); }
     [data-theme="dark"] .theme-toggle,
     [data-theme="dark"] .wishlist-btn,
-    [data-theme="dark"] .cart-btn { background: var(--gray-100); border-color: var(--gray-300); color: var(--gray-600); }
-    [data-theme="dark"] .theme-toggle:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+    [data-theme="dark"] .cart-btn,
+    [data-theme="dark"] .ops-btn { background: var(--gray-100); border-color: var(--gray-300); color: var(--gray-600); }
+    [data-theme="dark"] .theme-toggle:hover,
+    [data-theme="dark"] .ops-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+    [data-theme="dark"] .ops-dropdown { background: var(--gray-900); border-color: var(--gray-300); }
+    [data-theme="dark"] .ops-dropdown a { color: var(--gray-300); }
+    [data-theme="dark"] .ops-dropdown a:hover { background: var(--gray-200); color: var(--primary); }
+    [data-theme="dark"] .user-dropdown { background: var(--gray-900); border-color: var(--gray-300); }
+    [data-theme="dark"] .user-dropdown .dropdown-link { color: var(--gray-300); }
+    [data-theme="dark"] .user-dropdown .dropdown-link:hover { background: var(--gray-200); color: var(--primary); }
+    [data-theme="dark"] .dropdown-divider { background: var(--gray-300); }
+    [data-theme="dark"] .user-dropdown .logout-btn { background: var(--gray-200); border-color: var(--gray-300); color: var(--gray-500); }
+    [data-theme="dark"] .user-dropdown .logout-btn:hover { background: #fef2f2; color: var(--danger); }
     [data-theme="dark"] .shop-footer { background: #020617; }
     [data-theme="dark"] .footer-bottom { border-top-color: var(--gray-300); }
     [data-theme="dark"] .shop-main { background: var(--gray-50); }
+    /* Operations menu */
+    .ops-menu { position: relative; }
+    .ops-btn {
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 2px solid var(--gray-200); background: white; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gray-700); font-size: 1.125rem; transition: all 0.2s;
+      &:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+    }
+    .ops-dropdown {
+      position: absolute; top: calc(100% + 8px); right: 0; min-width: 200px;
+      background: white; border-radius: 12px; box-shadow: var(--shadow-lg); border: 1px solid var(--gray-100);
+      padding: 0.5rem; z-index: 200;
+      a {
+        display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0.75rem;
+        border-radius: 8px; font-size: 0.8125rem; font-weight: 500; color: var(--gray-600);
+        text-decoration: none !important; transition: all 0.15s;
+        i { width: 18px; text-align: center; font-size: 0.875rem; }
+        &:hover { background: var(--primary-50); color: var(--primary); }
+      }
+    }
+    .ops-dropdown-header {
+      font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--gray-400); padding: 0.5rem 0.75rem 0.25rem;
+    }
+
+    /* Dropdown shared styles */
+    .dropdown-divider { height: 1px; background: var(--gray-100); margin: 0.5rem 0; }
+    .dropdown-section-title {
+      display: block; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--gray-400); padding: 0.25rem 0.75rem;
+    }
+    .dropdown-link {
+      display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.75rem;
+      border-radius: 8px; font-size: 0.8125rem; font-weight: 500; color: var(--gray-600);
+      text-decoration: none !important; transition: all 0.15s; cursor: pointer;
+      i { width: 18px; text-align: center; font-size: 0.875rem; }
+      &:hover { background: var(--primary-50); color: var(--primary); }
+    }
+
     .agent-nav { position: relative; }
     .ai-badge { margin-left: 0.375rem; background: linear-gradient(135deg, #7c3aed, #a855f7);
       padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.5625rem; font-weight: 700;
@@ -297,7 +399,16 @@ import { CartComponent } from '../cart/cart.component';
 })
 export class LayoutComponent {
   showCart = signal(false);
+  showOpsMenu = signal(false);
   searchQuery = '';
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event) {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.ops-menu')) {
+      this.showOpsMenu.set(false);
+    }
+  }
 
   constructor(public cartService: CartService, public wishlistService: WishlistService, public themeService: ThemeService, public authService: AuthService, private router: Router) {}
 
