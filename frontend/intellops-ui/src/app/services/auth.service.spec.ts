@@ -11,7 +11,7 @@ describe('AuthService', () => {
   const mockUser: AuthUser = {
     id: 1,
     username: 'ops',
-    email: 'ops@intellops.dev',
+    email: 'ops@shophub.io',
     firstName: 'Ops',
     lastName: 'User',
     gender: 'male',
@@ -65,7 +65,7 @@ describe('AuthService', () => {
   });
 
   it('should register and persist the token and user', () => {
-    const payload = { username: 'newuser', email: 'new@intellops.dev', password: 'secret123', firstName: 'New', lastName: 'Hire' };
+    const payload = { username: 'newuser', email: 'new@shophub.io', password: 'secret123', firstName: 'New', lastName: 'Hire' };
     service.register(payload).subscribe();
 
     const req = httpMock.expectOne('/api/v1/auth/register');
@@ -74,7 +74,7 @@ describe('AuthService', () => {
     req.flush(mockAuthResponse);
 
     expect(service.getToken()).toBe('jwt-token');
-    expect(service.user()?.email).toBe('ops@intellops.dev');
+    expect(service.user()?.email).toBe('ops@shophub.io');
   });
 
   it('should restore the stored user from localStorage on construction', () => {
@@ -103,7 +103,7 @@ describe('AuthService', () => {
     const restored = TestBed.inject(AuthService);
 
     expect(restored.user()).toBeNull();
-    expect(localStorage.getItem('intellops_user')).toBeNull();
+    expect(localStorage.getItem('shop_user')).toBeNull();
   });
 
   it('should logout, clear storage, and navigate to login', () => {

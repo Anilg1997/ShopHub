@@ -12,7 +12,7 @@ describe('LayoutComponent', () => {
   const mockUser: AuthUser = {
     id: 1,
     username: 'ops',
-    email: 'ops@intellops.dev',
+    email: 'ops@shophub.io',
     firstName: 'Ops',
     lastName: 'User',
     gender: 'male',

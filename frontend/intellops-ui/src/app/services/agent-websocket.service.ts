@@ -75,7 +75,7 @@ export class AgentWebSocketService {
       url: wsUrl,
       openObserver: {
         next: () => {
-          console.log('✅ WebSocket connected');
+
           this.isConnected.set(true);
           this.reconnectAttempts = 0;
           this.connectionChanged$.next(true);
@@ -83,7 +83,7 @@ export class AgentWebSocketService {
       },
       closeObserver: {
         next: () => {
-          console.log('❌ WebSocket disconnected');
+
           this.isConnected.set(false);
           this.connectionChanged$.next(false);
           this.attemptReconnect();
@@ -102,14 +102,14 @@ export class AgentWebSocketService {
 
   private attemptReconnect(): void {
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.log('Max reconnect attempts reached');
+
       return;
     }
 
     this.reconnectAttempts++;
     const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
     
-    console.log(`Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`);
+
     
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout);
