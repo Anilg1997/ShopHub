@@ -70,13 +70,13 @@ public class AgentService {
                 .baseUrl(ollamaBaseUrl)
                 .modelName(ollamaModel)
                 .temperature(0.7)
-                .timeout(Duration.ofSeconds(120))
+                .timeout(Duration.ofSeconds(300))
                 .build();
             streamingChatModel = OllamaStreamingChatModel.builder()
                 .baseUrl(ollamaBaseUrl)
                 .modelName(ollamaModel)
                 .temperature(0.7)
-                .timeout(Duration.ofSeconds(120))
+                .timeout(Duration.ofSeconds(300))
                 .build();
             llmAvailable = true;
             log.info("✅ Agent LLM initialized: {} at {}", ollamaModel, ollamaBaseUrl);
