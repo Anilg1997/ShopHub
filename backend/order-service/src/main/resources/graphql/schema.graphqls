@@ -2,6 +2,8 @@ type Query {
     order(orderNumber: String!): Order
     orders(page: Int = 0, size: Int = 20): [Order!]!
     orderStats: OrderStats
+    customer(id: ID!): Customer
+    allCustomers: [Customer!]!
 }
 
 type Order {
