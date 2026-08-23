@@ -55,6 +55,49 @@ spring:
           filters:
             - StripPrefix=0
 
+        # ── Health-check proxy routes ──────────────────────────
+        - id: auth-health
+          uri: ${AUTH_SERVICE_URL:http://auth-service:8081}
+          predicates:
+            - Path=/api/v1/auth/actuator/**
+          filters:
+            - RewritePath=/api/v1/auth/(?<segment>.*), /${segment}
+
+        - id: product-health
+          uri: ${PRODUCT_SERVICE_URL:http://product-service:8082}
+          predicates:
+            - Path=/api/v1/products/actuator/**
+          filters:
+            - RewritePath=/api/v1/products/(?<segment>.*), /${segment}
+
+        - id: order-health
+          uri: ${ORDER_SERVICE_URL:http://order-service:8083}
+          predicates:
+            - Path=/api/v1/orders/actuator/**
+          filters:
+            - RewritePath=/api/v1/orders/(?<segment>.*), /${segment}
+
+        - id: agent-health
+          uri: ${AGENT_SERVICE_URL:http://agent-service:8084}
+          predicates:
+            - Path=/api/v1/agent/actuator/**
+          filters:
+            - RewritePath=/api/v1/agent/(?<segment>.*), /${segment}
+
+        - id: billing-health
+          uri: ${BILLING_SERVICE_URL:http://billing-service:8085}
+          predicates:
+            - Path=/api/v1/billing/actuator/**
+          filters:
+            - RewritePath=/api/v1/billing/(?<segment>.*), /${segment}
+
+        - id: notification-health
+          uri: http://notification-service:8086
+          predicates:
+            - Path=/api/v1/notifications/actuator/**
+          filters:
+            - RewritePath=/api/v1/notifications/(?<segment>.*), /${segment}
+
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
 

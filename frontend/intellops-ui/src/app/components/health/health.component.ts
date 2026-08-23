@@ -56,51 +56,35 @@ interface ServiceHealth {
       </div>
 
       <!-- Infrastructure -->
-      <div class="card" style="margin-top: 1.5rem;">
-        <div class="card-header">
-          <h3><i class="fas fa-server"></i> Infrastructure</h3>
-        </div>
-        <div class="infra-grid">
+      <div class="card" style="margin-top: 1.5rem;">          <div class="card-header">
+            <h3><i class="fas fa-server"></i> Infrastructure (Docker Compose)</h3>
+          </div>          <div class="infra-grid">
           <div class="infra-item">
             <div class="infra-icon" style="background: #dbeafe; color: #336791;"><i class="fas fa-database"></i></div>
             <div class="infra-info">
-              <strong>PostgreSQL 16</strong>
-              <span>Port 5432 · Auth + Orders</span>
-            </div>
-          </div>
-          <div class="infra-item">
-            <div class="infra-icon" style="background: #d1fae5; color: #47A248;"><i class="fas fa-database"></i></div>
-            <div class="infra-info">
-              <strong>MongoDB 7</strong>
-              <span>Port 27017 · Inventory + Copilot</span>
-            </div>
-          </div>
-          <div class="infra-item">
-            <div class="infra-icon" style="background: #fee2e2; color: #F80000;"><i class="fas fa-database"></i></div>
-            <div class="infra-info">
-              <strong>Oracle XE</strong>
-              <span>Port 1521 · Legacy Billing</span>
+              <strong>PostgreSQL 16 + pgvector</strong>
+              <span>Port 5432 · All services + RAG embeddings</span>
             </div>
           </div>
           <div class="infra-item">
             <div class="infra-icon" style="background: #f1f5f9; color: #231F20;"><i class="fas fa-stream"></i></div>
             <div class="infra-info">
               <strong>Apache Kafka</strong>
-              <span>Port 9092 · Event Pipeline</span>
+              <span>Port 9092 · Event pipeline</span>
             </div>
           </div>
           <div class="infra-item">
             <div class="infra-icon" style="background: #ede9fe; color: #7c3aed;"><i class="fas fa-brain"></i></div>
             <div class="infra-info">
               <strong>Ollama (LLM)</strong>
-              <span>Port 11434 · Local AI</span>
+              <span>Port 11434 · Local AI inference</span>
             </div>
           </div>
           <div class="infra-item">
-            <div class="infra-icon" style="background: #ffedd5; color: #ea580c;"><i class="fas fa-vector-square"></i></div>
+            <div class="infra-icon" style="background: #ffedd5; color: #ea580c;"><i class="fas fa-arrows-spin"></i></div>
             <div class="infra-info">
-              <strong>ChromaDB</strong>
-              <span>Port 8000 · Vector Store</span>
+              <strong>n8n Automation</strong>
+              <span>Port 5678 · Workflow orchestration</span>
             </div>
           </div>
         </div>
@@ -149,12 +133,13 @@ interface ServiceHealth {
 })
 export class HealthComponent implements OnInit {
   services: ServiceHealth[] = [
-    { name: 'Auth Service', port: 8080, url: 'http://localhost:8080/api/actuator/health', status: 'CHECKING', icon: 'fas fa-shield-halved', color: '#2563eb' },
-    { name: 'Order Service', port: 8081, url: 'http://localhost:8081/api/actuator/health', status: 'CHECKING', icon: 'fas fa-receipt', color: '#7c3aed' },
-    { name: 'Inventory Service', port: 8082, url: 'http://localhost:8082/api/actuator/health', status: 'CHECKING', icon: 'fas fa-boxes-stacked', color: '#059669' },
-    { name: 'AI Co-Pilot', port: 8083, url: 'http://localhost:8083/api/v1/copilot/health', status: 'CHECKING', icon: 'fas fa-robot', color: '#8b5cf6' },
-    { name: 'Billing Service', port: 8084, url: 'http://localhost:8084/api/actuator/health', status: 'CHECKING', icon: 'fas fa-file-invoice-dollar', color: '#f59e0b' },
-    { name: 'Notification Service', port: 8085, url: 'http://localhost:8085/actuator/health', status: 'CHECKING', icon: 'fas fa-stream', color: '#06b6d4' },
+    { name: 'Gateway Service', port: 8080, url: '/actuator/health', status: 'CHECKING', icon: 'fas fa-network-wired', color: '#6366f1' },
+    { name: 'Auth Service', port: 8081, url: '/api/v1/auth/actuator/health', status: 'CHECKING', icon: 'fas fa-shield-halved', color: '#2563eb' },
+    { name: 'Product Service', port: 8082, url: '/api/v1/products/actuator/health', status: 'CHECKING', icon: 'fas fa-boxes-stacked', color: '#059669' },
+    { name: 'Order Service', port: 8083, url: '/api/v1/orders/actuator/health', status: 'CHECKING', icon: 'fas fa-receipt', color: '#7c3aed' },
+    { name: 'Agent Service', port: 8084, url: '/api/v1/agent/actuator/health', status: 'CHECKING', icon: 'fas fa-robot', color: '#8b5cf6' },
+    { name: 'Billing Service', port: 8085, url: '/api/v1/billing/actuator/health', status: 'CHECKING', icon: 'fas fa-file-invoice-dollar', color: '#f59e0b' },
+    { name: 'Notification Service', port: 8086, url: '/api/v1/notifications/actuator/health', status: 'CHECKING', icon: 'fas fa-bell', color: '#06b6d4' },
   ];
 
   constructor(private http: HttpClient) {}
