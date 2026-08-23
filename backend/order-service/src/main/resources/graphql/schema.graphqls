@@ -44,12 +44,12 @@ type Product {
 }
 
 type OrderStats {
-    totalOrders: Long!
-    pendingOrders: Long!
-    confirmedOrders: Long!
-    processingOrders: Long!
-    shippedOrders: Long!
-    deliveredOrders: Long!
+    totalOrders: Int!
+    pendingOrders: Int!
+    confirmedOrders: Int!
+    processingOrders: Int!
+    shippedOrders: Int!
+    deliveredOrders: Int!
     totalAmount: Float!
     deliveredAmount: Float!
 }

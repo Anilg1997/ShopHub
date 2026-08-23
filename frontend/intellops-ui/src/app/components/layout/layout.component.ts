@@ -17,6 +17,11 @@ import { CartComponent } from '../cart/cart.component';
       <!-- Header -->
       <header class="shop-header">
         <div class="header-inner">
+          <!-- Hamburger (mobile) -->
+          <button class="hamburger" (click)="showMobileMenu.set(true)" aria-label="Open menu">
+            <i class="fas fa-bars"></i>
+          </button>
+
           <!-- Logo -->
           <a routerLink="/" class="logo">
             <div class="logo-icon"><i class="fas fa-bolt"></i></div>
@@ -171,6 +176,98 @@ import { CartComponent } from '../cart/cart.component';
 
       <!-- Cart Drawer -->
       <app-cart *ngIf="showCart()" (close)="showCart.set(false)"></app-cart>
+
+      <!-- Mobile Menu Overlay -->
+      <div class="mobile-backdrop" *ngIf="showMobileMenu()" (click)="showMobileMenu.set(false)"></div>
+      <div class="mobile-drawer" [class.open]="showMobileMenu()">
+        <div class="mobile-drawer-header">
+          <a routerLink="/" class="logo" (click)="showMobileMenu.set(false)">
+            <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+            <span class="logo-text">Shop<span class="accent">Hub</span></span>
+          </a>
+          <button class="mobile-close" (click)="showMobileMenu.set(false)" aria-label="Close menu">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="mobile-drawer-body">
+          <!-- User info -->
+          <div class="mobile-user" *ngIf="authService.user() as user">
+            <div class="mobile-user-avatar">
+              <img *ngIf="user.image" [src]="user.image" [alt]="user.firstName">
+              <span *ngIf="!user.image">{{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}</span>
+            </div>
+            <div>
+              <div class="mobile-user-name">{{ user.firstName }} {{ user.lastName }}</div>
+              <div class="mobile-user-email">{{ user.email }}</div>
+            </div>
+          </div>
+          <div class="mobile-divider" *ngIf="authService.user()"></div>
+
+          <!-- Nav Links -->
+          <div class="mobile-section-title">Browse</div>
+          <a routerLink="/home" (click)="showMobileMenu.set(false)" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+            <i class="fas fa-home"></i> Home
+          </a>
+          <a routerLink="/products" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-shopping-bag"></i> Products
+          </a>
+          <a routerLink="/categories" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-th-large"></i> Categories
+          </a>
+          <a routerLink="/wishlist" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-heart"></i> Wishlist
+          </a>
+          <a routerLink="/cart" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-shopping-cart"></i> Cart
+          </a>
+
+          <div class="mobile-divider"></div>
+
+          <!-- Operations -->
+          <div class="mobile-section-title">Operations</div>
+          <a routerLink="/dashboard" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-chart-pie"></i> Dashboard
+          </a>
+          <a routerLink="/orders" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-receipt"></i> Orders
+          </a>
+          <a routerLink="/inventory" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-boxes-stacked"></i> Inventory
+          </a>
+          <a routerLink="/copilot" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-comments"></i> AI Co-Pilot
+          </a>
+          <a routerLink="/feed" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-stream"></i> Activity Feed
+          </a>
+          <a routerLink="/health" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-heart-pulse"></i> Health
+          </a>
+          <a routerLink="/agent" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-robot"></i> AI Agent
+            <span class="mobile-ai-badge">AI</span>
+          </a>
+
+          <!-- Admin -->
+          <ng-container *ngIf="authService.isAdmin()">
+            <div class="mobile-divider"></div>
+            <div class="mobile-section-title">Admin</div>
+            <a routerLink="/admin/users" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+              <i class="fas fa-users-gear"></i> Manage Users
+            </a>
+            <a routerLink="/admin/settings" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+              <i class="fas fa-cog"></i> Settings
+            </a>
+          </ng-container>
+        </div>
+
+        <div class="mobile-drawer-footer">
+          <button class="mobile-logout-btn" (click)="authService.logout()">
+            <i class="fas fa-right-from-bracket"></i> Sign Out
+          </button>
+        </div>
+      </div>
     </div>
   `,
   styles: [`
@@ -319,6 +416,20 @@ import { CartComponent } from '../cart/cart.component';
     [data-theme="dark"] .shop-footer { background: #020617; }
     [data-theme="dark"] .footer-bottom { border-top-color: var(--gray-300); }
     [data-theme="dark"] .shop-main { background: var(--gray-50); }
+    [data-theme="dark"] .hamburger { background: var(--gray-100); border-color: var(--gray-300); color: var(--gray-600); }
+    [data-theme="dark"] .hamburger:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+    [data-theme="dark"] .mobile-drawer { background: var(--gray-900); }
+    [data-theme="dark"] .mobile-drawer-header { border-bottom-color: var(--gray-300); }
+    [data-theme="dark"] .mobile-close { background: var(--gray-200); color: var(--gray-500); }
+    [data-theme="dark"] .mobile-drawer-body a { color: var(--gray-300); }
+    [data-theme="dark"] .mobile-drawer-body a:hover { background: var(--gray-200); color: var(--gray-900); }
+    [data-theme="dark"] .mobile-drawer-body a.active { background: var(--primary-50); color: var(--primary); }
+    [data-theme="dark"] .mobile-section-title { color: var(--gray-500); }
+    [data-theme="dark"] .mobile-divider { background: var(--gray-300); }
+    [data-theme="dark"] .mobile-user-name { color: var(--gray-100); }
+    [data-theme="dark"] .mobile-drawer-footer { border-top-color: var(--gray-300); }
+    [data-theme="dark"] .mobile-logout-btn { background: var(--gray-200); border-color: var(--gray-300); color: var(--gray-500); }
+    [data-theme="dark"] .mobile-logout-btn:hover { background: #fef2f2; color: var(--danger); }
     /* Operations menu */
     .ops-menu { position: relative; }
     .ops-btn {
@@ -387,10 +498,88 @@ import { CartComponent } from '../cart/cart.component';
       }
     }
 
+    /* Hamburger */
+    .hamburger {
+      display: none; width: 44px; height: 44px; border-radius: 12px;
+      border: 2px solid var(--gray-200); background: white; cursor: pointer;
+      align-items: center; justify-content: center;
+      color: var(--gray-700); font-size: 1.125rem; flex-shrink: 0;
+      transition: all 0.2s;
+      &:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+    }
+
+    /* Mobile Drawer */
+    .mobile-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 998;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .mobile-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 300px; max-width: 85vw;
+      background: white; z-index: 999; display: flex; flex-direction: column;
+      transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 4px 0 24px rgba(0,0,0,0.1);
+      &.open { transform: translateX(0); }
+    }
+    .mobile-drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--gray-100);
+      .logo-icon { width: 36px; height: 36px; font-size: 0.875rem; }
+      .logo-text { font-size: 1.125rem; }
+    }
+    .mobile-close {
+      width: 36px; height: 36px; border-radius: 10px; border: none;
+      background: var(--gray-100); cursor: pointer; color: var(--gray-500);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      &:hover { background: var(--gray-200); color: var(--gray-700); }
+    }
+    .mobile-drawer-body {
+      flex: 1; overflow-y: auto; padding: 0.75rem;
+      a {
+        display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+        border-radius: 10px; font-size: 0.875rem; font-weight: 500; color: var(--gray-600);
+        text-decoration: none !important; transition: all 0.15s;
+        i { width: 20px; text-align: center; font-size: 1rem; }
+        &:hover { background: var(--gray-50); color: var(--gray-900); }
+        &.active { background: var(--primary-50); color: var(--primary); font-weight: 600; }
+      }
+    }
+    .mobile-section-title {
+      font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--gray-400); padding: 0.75rem 1rem 0.375rem;
+    }
+    .mobile-divider { height: 1px; background: var(--gray-100); margin: 0.5rem 0.75rem; }
+    .mobile-user { display: flex; align-items: center; gap: 0.75rem; padding: 1rem; }
+    .mobile-user-avatar {
+      width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--primary); color: white; font-size: 0.8125rem; font-weight: 700;
+      img { width: 100%; height: 100%; object-fit: cover; }
+    }
+    .mobile-user-name { font-weight: 600; font-size: 0.875rem; color: var(--gray-900); }
+    .mobile-user-email { font-size: 0.75rem; color: var(--gray-500); }
+    .mobile-ai-badge {
+      margin-left: auto; background: linear-gradient(135deg, #7c3aed, #a855f7);
+      padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.5625rem; font-weight: 700;
+      letter-spacing: 0.05em; color: white;
+    }
+    .mobile-drawer-footer {
+      padding: 1rem 1.25rem; border-top: 1px solid var(--gray-100);
+    }
+    .mobile-logout-btn {
+      display: flex; align-items: center; gap: 0.5rem; width: 100%;
+      padding: 0.625rem 1rem; border: 1px solid var(--gray-200); border-radius: 10px;
+      background: white; color: var(--gray-700); font-size: 0.875rem; cursor: pointer;
+      font-family: inherit; transition: all 0.2s; justify-content: center;
+      &:hover { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    }
+
     @media (max-width: 768px) {
+      .hamburger { display: flex; }
       .header-inner { gap: 0.75rem; padding: 0 1rem; }
       .header-nav { display: none; }
-      .header-search { max-width: 250px; }
+      .header-search { max-width: none; flex: 1; }
       .shop-main { padding: 1rem; }
       .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
       .footer-links { grid-template-columns: repeat(2, 1fr); }
@@ -400,6 +589,7 @@ import { CartComponent } from '../cart/cart.component';
 export class LayoutComponent {
   showCart = signal(false);
   showOpsMenu = signal(false);
+  showMobileMenu = signal(false);
   searchQuery = '';
 
   @HostListener('document:click', ['$event'])
@@ -408,6 +598,12 @@ export class LayoutComponent {
     if (!target.closest('.ops-menu')) {
       this.showOpsMenu.set(false);
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.showMobileMenu.set(false);
+    this.showOpsMenu.set(false);
   }
 
   constructor(public cartService: CartService, public wishlistService: WishlistService, public themeService: ThemeService, public authService: AuthService, private router: Router) {}
