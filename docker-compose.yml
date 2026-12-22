@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_DB: shophub
       POSTGRES_USER: shophub
-      POSTGRES_PASSWORD: shophub_secret
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "5432:5432"
     volumes:
@@ -82,8 +82,8 @@ services:
       - "5678:5678"
     environment:
       - N8N_BASIC_AUTH_ACTIVE=true
-      - N8N_BASIC_AUTH_USER=admin
-      - N8N_BASIC_AUTH_PASSWORD=admin
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:?Set N8N_BASIC_AUTH_PASSWORD in .env}
       - N8N_HOST=localhost
       - N8N_PORT=5678
       - WEBHOOK_URL=http://localhost:5678/
@@ -145,8 +145,8 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/shophub
       - SPRING_DATASOURCE_USERNAME=shophub
-      - SPRING_DATASOURCE_PASSWORD=shophub_secret
-      - JWT_SECRET=shophub-super-secret-key-for-jwt-tokens-min-256-bits-long
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
     depends_on:
       postgres:
@@ -172,7 +172,7 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/shophub
       - SPRING_DATASOURCE_USERNAME=shophub
-      - SPRING_DATASOURCE_PASSWORD=shophub_secret
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
       - DUMMYJSON_API_URL=https://dummyjson.com
     depends_on:
@@ -199,7 +199,7 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/shophub
       - SPRING_DATASOURCE_USERNAME=shophub
-      - SPRING_DATASOURCE_PASSWORD=shophub_secret
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
     depends_on:
       postgres:
@@ -225,7 +225,7 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/shophub
       - SPRING_DATASOURCE_USERNAME=shophub
-      - SPRING_DATASOURCE_PASSWORD=shophub_secret
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - OLLAMA_BASE_URL=http://ollama:11434
       - OLLAMA_MODEL=llama3.2
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
@@ -257,7 +257,7 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/shophub
       - SPRING_DATASOURCE_USERNAME=shophub
-      - SPRING_DATASOURCE_PASSWORD=shophub_secret
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
     depends_on:
       postgres:
@@ -283,7 +283,7 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/shophub
       - SPRING_DATASOURCE_USERNAME=shophub
-      - SPRING_DATASOURCE_PASSWORD=shophub_secret
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook/order-events
     depends_on:

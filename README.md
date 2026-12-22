@@ -72,8 +72,10 @@ This is event-driven automation — the agent subscribes to Kafka topics (`order
 
 ### One-Command Setup (Recommended)
 ```bash
-git clone https://github.com/Anilg1997/AtlasOps-.git
-cd AtlasOps-
+git clone https://github.com/Anilg1997/ShopHub.git
+cd ShopHub
+cp .env.example .env
+# Replace POSTGRES_PASSWORD, JWT_SECRET, and N8N_BASIC_AUTH_PASSWORD in .env
 make setup
 ```
 
@@ -181,6 +183,58 @@ make logs-agent
 
 ---
 
+## 🖼️ Latest Screenshots
+
+| Surface | Preview |
+|---------|---------|
+| Login | ![Login](screenshots/login-page.png) |
+| Home | ![Home](screenshots/home-page.png) |
+| Products | ![Products](screenshots/products-page.png) |
+| Agent | ![AI Agent](screenshots/agent-page.png) |
+| Orders | ![Orders](screenshots/order-list.png) |
+| Inventory | ![Inventory](screenshots/inventory-page.png) |
+| Dashboard | ![Dashboard](screenshots/dashboard-page.png) |
+| Health | ![Health](screenshots/health-page.png) |
+
+## 🤖 Specialized Agent Roles
+
+| Agent | Responsibilities |
+|-------|------------------|
+| Shopping | Search, compare, recommend, cart, and checkout guidance |
+| Order Support | Detect and resolve payment, stock, delivery, duplicate, and price issues |
+| Inventory | Inspect stock, low-inventory conditions, and restock opportunities |
+| Operations | Summarize order throughput and fulfillment bottlenecks |
+| Analytics | Report revenue, order distribution, catalog, and operational metrics |
+| Health | Check core service reachability and infrastructure status |
+
+Every mutating agent action is governed by `AgentActionPolicy`. Refund, checkout, inventory,
+and compensation actions are configured with explicit limits and escalation behavior.
+
+## ✅ Validation Status
+
+- Angular production build: passing
+- Agent service tests: 29 tests passing
+- Frontend served locally at `http://localhost:4200`
+- Browser smoke test: login, home, product, order, inventory, dashboard, health, and agent surfaces
+- Docker deployment requires Docker Desktop/WSL2 Linux Engine and an initialized `.env`
+
+## 🔐 Deployment Configuration
+
+Never commit real secrets. Start with `.env.example` and provide:
+
+```text
+POSTGRES_PASSWORD=<strong-random-password>
+JWT_SECRET=<at-least-256-bits-of-random-data>
+N8N_BASIC_AUTH_USER=<admin-user>
+N8N_BASIC_AUTH_PASSWORD=<strong-random-password>
+```
+
+For production, terminate TLS at a reverse proxy/load balancer, replace demo credentials,
+use a managed PostgreSQL/Kafka/secret-store where possible, and configure real payment
+and notification providers behind the existing service interfaces.
+
+---
+
 ## 🤖 AI Agent Architecture
 
 ### Multi-Layered Agentic Design
@@ -189,7 +243,8 @@ make logs-agent
 ```
 User message → Pattern matching → AgentIntent enum
   GREETING | SEARCH | PRICE_QUERY | ADD_TO_CART |
-  CHECKOUT | COMPARE | REVIEW | SHIPPING | ORDER_ISSUE | GENERAL
+  CHECKOUT | COMPARE | REVIEW | SHIPPING | ORDER_ISSUE |
+  INVENTORY | OPERATIONS | ADMIN | HEALTH | GENERAL
 ```
 
 **2. RAG (Retrieval-Augmented Generation)**
