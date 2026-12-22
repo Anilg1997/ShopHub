@@ -27,11 +27,11 @@ public class AgentController {
      */
     @PostMapping("/chat")
     public ResponseEntity<Map<String, Object>> chat(@RequestBody Map<String, Object> request) {
-        Long userId = 1L;
-        if (request.get("userId") != null) {
-            Object uid = request.get("userId");
-            userId = uid instanceof Number ? ((Number) uid).longValue() : Long.parseLong(uid.toString());
+        if (request.get("userId") == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Authenticated userId is required"));
         }
+        Object uid = request.get("userId");
+        Long userId = uid instanceof Number ? ((Number) uid).longValue() : Long.parseLong(uid.toString());
         Long conversationId = null;
         if (request.get("conversationId") != null) {
             Object cid = request.get("conversationId");

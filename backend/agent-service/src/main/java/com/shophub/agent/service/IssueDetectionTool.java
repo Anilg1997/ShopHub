@@ -1,5 +1,6 @@
 package com.shophub.agent.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.shophub.agent.model.OrderIssue;
 import com.shophub.agent.repository.OrderIssueRepository;
 import dev.langchain4j.agent.tool.Tool;
@@ -30,12 +31,16 @@ public class IssueDetectionTool {
     private final JdbcOperations jdbcTemplate;
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final VectorStoreService vectorStore;
+    private final AgentActionPolicy actionPolicy;
 
     @Value("${order-service.url:http://localhost:8083}")
     private String orderServiceUrl;
 
     @Value("${product-service.url:http://localhost:8082}")
     private String productServiceUrl;
+
+    @Value("${billing-service.url:http://localhost:8085}")
+    private String billingServiceUrl;
 
     @Tool("Detect all issues for a given order. Checks payment status, stock availability, delivery delays, duplicate orders, and price mismatches. Returns a JSON summary of detected issues.")
     public String detectOrderIssues(String orderId) {
@@ -82,11 +87,10 @@ public class IssueDetectionTool {
         }
     }
 
-    @Tool("Attempt to retry a failed payment for an order. Simulates re-processing the payment through the billing system. Returns success or failure status.")
+    @Tool("Attempt to retry a failed payment for an order through the billing service. Returns success or failure status.")
     public String resolvePaymentRetry(String orderId) {
         log.info("🔧 MCP Tool: resolvePaymentRetry({})", orderId);
         try {
-            // Record the attempt
             OrderIssue issue = OrderIssue.builder()
                 .orderNumber(orderId)
                 .issueType(OrderIssue.IssueType.PAYMENT_FAILED)
@@ -96,9 +100,61 @@ public class IssueDetectionTool {
                 .build();
             issueRepository.save(issue);
 
-            // Simulate payment retry — in production this would call billing-service
-            // For demo: 70% success rate on retry
-            boolean success = new Random().nextInt(10) < 7;
+            AgentActionPolicy.Decision policy =
+                actionPolicy.evaluate(AgentActionPolicy.ActionType.PAYMENT_RETRY, Map.of());
+            if (!policy.allowed()) {
+                issue.setStatus(OrderIssue.IssueStatus.ESCALATED);
+                issue.setEscalatedToHuman(true);
+                issue.setEscalationReason(policy.reason());
+                issueRepository.save(issue);
+                return escalateToHuman(orderId, policy.reason());
+            }
+
+            JsonNode order = WebClient.create(orderServiceUrl)
+                .get()
+                .uri("/api/v1/orders/{orderNumber}", orderId)
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+
+            if (order == null || order.path("id").isMissingNode()) {
+                throw new IllegalStateException("Could not resolve order " + orderId);
+            }
+
+            long numericOrderId = order.path("id").asLong();
+            List<JsonNode> fetchedInvoices = WebClient.create(billingServiceUrl)
+                .get()
+                .uri("/api/v1/billing/invoices/order/{orderId}", numericOrderId)
+                .retrieve()
+                .bodyToFlux(JsonNode.class)
+                .collectList()
+                .block();
+            final List<JsonNode> invoices =
+                fetchedInvoices == null ? List.of() : fetchedInvoices;
+
+            JsonNode invoice = invoices.stream()
+                .filter(candidate -> "PENDING".equalsIgnoreCase(candidate.path("status").asText())
+                    || "FAILED".equalsIgnoreCase(candidate.path("status").asText()))
+                .findFirst()
+                .orElseGet(() -> invoices.stream()
+                    .filter(candidate -> candidate.path("status").isMissingNode())
+                    .findFirst()
+                    .orElse(invoices.isEmpty() ? null : invoices.get(invoices.size() - 1)));
+
+            if (invoice == null || invoice.path("invoiceNumber").isMissingNode()) {
+                throw new IllegalStateException("No invoice found for order " + orderId);
+            }
+
+            JsonNode retried = WebClient.create(billingServiceUrl)
+                .post()
+                .uri("/api/v1/billing/invoices/{invoiceNumber}/retry",
+                    invoice.path("invoiceNumber").asText())
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+
+            boolean success = retried != null
+                && "PAID".equalsIgnoreCase(retried.path("status").asText());
 
             if (success) {
                 issue.setStatus(OrderIssue.IssueStatus.RESOLVED);

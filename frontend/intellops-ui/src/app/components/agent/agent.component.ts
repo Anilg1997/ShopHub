@@ -79,6 +79,24 @@ import { Subscription } from 'rxjs';
                 </button>
               </div>
             </div>
+
+            <div class="issue-prompts">
+              <h4><i class="fas fa-gears"></i> Specialized Agents</h4>
+              <div class="issue-prompt-grid">
+                <button class="issue-prompt" (click)="sendQuickPrompt('Show inventory and low stock')">
+                  <i class="fas fa-boxes-stacked"></i> Inventory
+                </button>
+                <button class="issue-prompt" (click)="sendQuickPrompt('Show operations summary')">
+                  <i class="fas fa-truck-fast"></i> Operations
+                </button>
+                <button class="issue-prompt" (click)="sendQuickPrompt('Show admin analytics')">
+                  <i class="fas fa-chart-line"></i> Analytics
+                </button>
+                <button class="issue-prompt" (click)="sendQuickPrompt('Check system health')">
+                  <i class="fas fa-heart-pulse"></i> Health
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Messages -->
@@ -414,6 +432,12 @@ export class AgentComponent implements AfterViewChecked, OnDestroy {
   handleAction(action: any) {
     if (action.type === 'checkout') {
       this.router.navigate(['/checkout']);
+    } else if (action.type === 'search') {
+      const label = action.label?.toLowerCase() || '';
+      if (label.includes('inventory')) this.router.navigate(['/inventory']);
+      else if (label.includes('operations') || label.includes('order')) this.router.navigate(['/orders']);
+      else if (label.includes('dashboard') || label.includes('analytic')) this.router.navigate(['/dashboard']);
+      else if (label.includes('health')) this.router.navigate(['/health']);
     } else if (action.type === 'add_to_cart' && action.data) {
       action.data.forEach((p: Product) => this.cartService.addItem(p));
       this.agentService.processUserInput('checkout');

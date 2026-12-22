@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, catchError, of } from 'rxjs';
 import { CartService } from './cart.service';
 import { ProductService, Product } from './product.service';
+import { AuthService } from './auth.service';
 
 export interface ChatMessage {
   id: string;
@@ -30,7 +31,8 @@ export class AgentService {
   constructor(
     private http: HttpClient,
     private cartService: CartService,
-    private productService: ProductService
+    private productService: ProductService,
+    private authService: AuthService
   ) {}
 
   startConversation(): void {
@@ -59,7 +61,7 @@ export class AgentService {
         this.http.post(`${API}/chat`, {
           message: input,
           conversationId: this.conversationId,
-          userId: 1
+          userId: this.authService.user()?.id
         }).pipe(
           catchError(() => {
             // Fallback to local agent logic
@@ -86,6 +88,34 @@ export class AgentService {
   private async processLocalAgent(input: string): Promise<void> {
     const lower = input.toLowerCase();
 
+    if (/(inventory|stock|restock|low stock|sku|reorder)/.test(lower)) {
+      this.addAgentMessage(
+        "📦 **Inventory Agent**\n\nI can monitor catalog stock, identify low-stock products, and prepare restock recommendations.",
+        [{ type: 'search', label: 'Open Inventory' }]
+      );
+      return;
+    }
+    if (/(operations|pending orders|processing queue|orders today|shipment)/.test(lower)) {
+      this.addAgentMessage(
+        "🚚 **Operations Agent**\n\nI can summarize pending, processing, shipped, and delivered orders.",
+        [{ type: 'search', label: 'Open Operations' }]
+      );
+      return;
+    }
+    if (/(admin|analytics|revenue|dashboard|sales report)/.test(lower)) {
+      this.addAgentMessage(
+        "📊 **Admin Analytics Agent**\n\nI can report sales, revenue, order mix, catalog growth, and operational performance.",
+        [{ type: 'search', label: 'Open Dashboard' }]
+      );
+      return;
+    }
+    if (/(system health|service status|uptime|which service)/.test(lower)) {
+      this.addAgentMessage(
+        "🩺 **Operations Health Agent**\n\nCore monitoring is available when the Docker services are running.",
+        [{ type: 'search', label: 'Open Health' }]
+      );
+      return;
+    }
     if (lower.match(/add\s*all|add everything|all of them/)) {
       const cartItems = this.cartService.cartItems();
       if (cartItems.length > 0) {
@@ -134,6 +164,13 @@ export class AgentService {
         products = res.products;
       }
     } catch {}
+
+    const budgetMatch = input.match(/(?:under|below|less than|max(?:imum)?)[^\d]*(\d+(?:\.\d+)?)|\$(\d+(?:\.\d+)?)/i);
+    const budget = budgetMatch ? Number(budgetMatch[1] || budgetMatch[2]) : null;
+    if (budget !== null) {
+      products = products.filter(p => ProductService.discountedPrice(p) <= budget);
+    }
+    products = products.slice(0, 5);
 
     if (products.length > 0) {
       const list = products.map((p, i) =>

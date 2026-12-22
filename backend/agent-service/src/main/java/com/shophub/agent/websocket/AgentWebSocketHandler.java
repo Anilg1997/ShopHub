@@ -55,7 +55,11 @@ public class AgentWebSocketHandler extends TextWebSocketHandler {
 
     private void handleChat(WebSocketSession session, Map<String, Object> payload) {
         String userMessage = (String) payload.get("message");
-        Long userId = payload.get("userId") != null ? ((Number) payload.get("userId")).longValue() : 1L;
+        if (payload.get("userId") == null) {
+            sendMessage(session, Map.of("type", "error", "message", "Authenticated userId is required"));
+            return;
+        }
+        Long userId = ((Number) payload.get("userId")).longValue();
         Long conversationId = payload.get("conversationId") != null
             ? ((Number) payload.get("conversationId")).longValue() : null;
 

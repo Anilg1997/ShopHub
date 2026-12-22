@@ -3,6 +3,7 @@ import { WebSocketSubject, webSocket } from 'rxjs/webSocket';
 import { CartService } from './cart.service';
 import { ProductService, Product } from './product.service';
 import { catchError, of, Subject, Subscription } from 'rxjs';
+import { AuthService } from './auth.service';
 
 export interface ChatMessage {
   id: string;
@@ -41,7 +42,6 @@ export class AgentWebSocketService {
   
   private ws$: WebSocketSubject<WsMessage> | null = null;
   private conversationId: number | null = null;
-  private userId = 1;
   private sessionId: string | null = null;
   private tokenBuffer = '';
   private currentStreamingMessageId: string | null = null;
@@ -56,7 +56,8 @@ export class AgentWebSocketService {
 
   constructor(
     private cartService: CartService,
-    private productService: ProductService
+    private productService: ProductService,
+    private authService: AuthService
   ) {}
 
   connect(): void {
@@ -225,13 +226,20 @@ export class AgentWebSocketService {
     // Ensure connection
     this.connect();
 
-    // Send message via WebSocket
-    if (this.ws$) {
+    // Send via WebSocket only while the connection is active.
+    // If the backend is unavailable, use the existing local/HTTP fallback.
+    if (this.ws$ && this.isConnected()) {
+      const userId = this.authService.user()?.id;
+      if (!userId) {
+        this.isProcessing.set(false);
+        this.addAgentMessage('Please sign in before using the AI agent.');
+        return;
+      }
       const msg: WsMessage = {
         type: 'chat',
         action: 'chat',
         message: input,
-        userId: this.userId
+        userId
       };
       if (this.conversationId !== null) {
         msg.conversationId = this.conversationId;
@@ -247,6 +255,38 @@ export class AgentWebSocketService {
     // Fallback logic similar to the original service
     const lower = input.toLowerCase();
 
+    if (/(inventory|stock|restock|low stock|sku|reorder)/.test(lower)) {
+      this.addAgentMessage(
+        "📦 **Inventory Agent**\n\nI can monitor catalog stock, identify low-stock products, and prepare restock recommendations. Connect the backend inventory service for live counts.",
+        [{ type: 'search', label: 'Open Inventory' }]
+      );
+      this.isProcessing.set(false);
+      return;
+    }
+    if (/(operations|pending orders|processing queue|orders today|shipment)/.test(lower)) {
+      this.addAgentMessage(
+        "🚚 **Operations Agent**\n\nI can summarize pending, processing, shipped, and delivered orders and highlight fulfillment bottlenecks.",
+        [{ type: 'search', label: 'Open Operations' }]
+      );
+      this.isProcessing.set(false);
+      return;
+    }
+    if (/(admin|analytics|revenue|dashboard|sales report)/.test(lower)) {
+      this.addAgentMessage(
+        "📊 **Admin Analytics Agent**\n\nI can report sales, revenue, order mix, catalog growth, and operational performance.",
+        [{ type: 'search', label: 'Open Dashboard' }]
+      );
+      this.isProcessing.set(false);
+      return;
+    }
+    if (/(system health|service status|uptime|which service)/.test(lower)) {
+      this.addAgentMessage(
+        "🩺 **Operations Health Agent**\n\nCore monitoring is available when the Docker services are running. Check gateway, database, Kafka, Ollama, and Spring services.",
+        [{ type: 'search', label: 'Open Health' }]
+      );
+      this.isProcessing.set(false);
+      return;
+    }
     if (lower.match(/checkout|pay|buy|proceed|place order/)) {
       this.addAgentMessage(
         "🎉 Redirecting you to **checkout**...\n\n" +
@@ -268,15 +308,24 @@ export class AgentWebSocketService {
 
       if (category) {
         const res = await this.productService.getCategoryProducts(category).toPromise();
-        products = res?.products?.slice(0, 5) || [];
+        products = res?.products || [];
       } else if (input.length > 2) {
-        const res = await this.productService.searchProducts(input, 5).toPromise();
+        const res = await this.productService.searchProducts(input, 30).toPromise();
         products = res?.products || [];
       } else {
         const res = await this.productService.getProducts({ limit: 5, sortBy: 'rating', order: 'desc' }).toPromise();
         products = res?.products || [];
       }
     } catch {}
+
+    const budgetMatch = input.match(/(?:under|below|less than|max(?:imum)?)[^\d]*(\d+(?:\.\d+)?)|\$(\d+(?:\.\d+)?)/i);
+    const budget = budgetMatch ? Number(budgetMatch[1] || budgetMatch[2]) : null;
+    if (budget !== null) {
+      products = products.filter(p =>
+        ProductService.discountedPrice(p) <= budget
+      );
+    }
+    products = products.slice(0, 5);
 
     if (products.length > 0) {
       const list = products.map((p, i) =>

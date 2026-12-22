@@ -52,6 +52,7 @@ public class AgentService {
     private final EmbeddingService embeddingService;
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
+    private final SpecializedAgentService specializedAgentService;
 
     @Value("${ollama.base-url:http://localhost:11434}")
     private String ollamaBaseUrl;
@@ -273,6 +274,10 @@ public class AgentService {
     private AgentIntent detectIntent(String message) {
         String lower = message.toLowerCase();
 
+        if (lower.matches(".*(inventory|stock|restock|low stock|sku|reorder).*")) return AgentIntent.INVENTORY;
+        if (lower.matches(".*(admin|analytics|revenue|dashboard|sales report).*")) return AgentIntent.ADMIN;
+        if (lower.matches(".*(system health|service status|uptime|which service|operations).*")) return AgentIntent.HEALTH;
+        if (lower.matches(".*(operations|processing queue|pending orders|orders today).*")) return AgentIntent.OPERATIONS;
         if (lower.matches(".*(buy|purchase|checkout|pay|order now).*")) return AgentIntent.CHECKOUT;
         if (lower.matches(".*(add.*cart|cart|basket).*")) return AgentIntent.ADD_TO_CART;
         if (lower.matches(".*(recommend|suggest|show|find|search|look for|want|need).*")) return AgentIntent.SEARCH;
@@ -421,6 +426,22 @@ public class AgentService {
         String lower = message.toLowerCase();
 
         return switch (intent) {
+            case INVENTORY -> {
+                tools.add(Map.of("type", "inventory_summary", "action", "inventory"));
+                yield specializedAgentService.getInventorySummary();
+            }
+            case OPERATIONS -> {
+                tools.add(Map.of("type", "operations_summary", "action", "operations"));
+                yield specializedAgentService.getOperationsSummary();
+            }
+            case ADMIN -> {
+                tools.add(Map.of("type", "admin_summary", "action", "analytics"));
+                yield specializedAgentService.getAdminSummary();
+            }
+            case HEALTH -> {
+                tools.add(Map.of("type", "health_summary", "action", "health"));
+                yield specializedAgentService.getHealthSummary();
+            }
             case GREETING -> """
                 👋 Hi there! I'm ShopHub AI, your personal shopping assistant!
 
@@ -540,8 +561,12 @@ public class AgentService {
 
     private Conversation getOrCreateConversation(Long conversationId, Long userId, String firstMessage) {
         if (conversationId != null) {
-            return conversationRepo.findById(conversationId).orElseGet(
-                () -> createConversation(userId, firstMessage));
+            Conversation existing = conversationRepo.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+            if (!Objects.equals(existing.getUserId(), userId)) {
+                throw new IllegalArgumentException("Conversation does not belong to the authenticated user");
+            }
+            return existing;
         }
         return createConversation(userId, firstMessage);
     }
@@ -574,6 +599,7 @@ public class AgentService {
 
     public enum AgentIntent {
         GREETING, SEARCH, PRICE_QUERY, ADD_TO_CART, CHECKOUT,
-        COMPARE, REVIEW, SHIPPING, ORDER_ISSUE, FAREWELL, GENERAL
+        COMPARE, REVIEW, SHIPPING, ORDER_ISSUE, INVENTORY, OPERATIONS,
+        ADMIN, HEALTH, FAREWELL, GENERAL
     }
 }

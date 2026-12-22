@@ -48,11 +48,14 @@ order-service:
   url: ${ORDER_SERVICE_URL:http://localhost:8083}
 product-service:
   url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+billing-service:
+  url: ${BILLING_SERVICE_URL:http://localhost:8085}
 
 services:
   product-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
   order-url: ${ORDER_SERVICE_URL:http://localhost:8083}
   auth-url: ${AUTH_SERVICE_URL:http://localhost:8081}
+  billing-url: ${BILLING_SERVICE_URL:http://localhost:8085}
 
 # RAG Configuration
 rag:
@@ -67,6 +70,13 @@ mcp:
   enabled: true
   server-name: shophub-agent
   server-version: 1.0.0
+
+agent:
+  policy:
+    max-discount-usd: ${AGENT_MAX_DISCOUNT_USD:50}
+    autonomous-refunds: ${AGENT_AUTONOMOUS_REFUNDS:true}
+    autonomous-purchases: ${AGENT_AUTONOMOUS_PURCHASES:true}
+    autonomous-inventory: ${AGENT_AUTONOMOUS_INVENTORY:true}
 
 # Actuator
 management:

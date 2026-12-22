@@ -82,7 +82,7 @@ public class BillingService {
             .orElseThrow(() -> new RuntimeException("Invoice not found: " + invoiceNumber));
 
         log.info("Retrying payment for invoice {}", invoiceNumber);
-        // Simulate payment retry - in production this would call a payment gateway
+        // Demo gateway adapter: replace this with a payment-provider call in production.
         invoice.setStatus("PAID");
         invoice.setPaidAt(LocalDateTime.now());
 

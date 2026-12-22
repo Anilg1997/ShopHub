@@ -33,6 +33,9 @@ class IssueDetectionToolTest {
     @Mock
     private VectorStoreService vectorStore;
 
+    @Mock
+    private AgentActionPolicy actionPolicy;
+
     @InjectMocks
     private IssueDetectionTool tool;
 
@@ -45,6 +48,8 @@ class IssueDetectionToolTest {
             issue.setId(1L);
             return issue;
         });
+        lenient().when(actionPolicy.evaluate(any(AgentActionPolicy.ActionType.class), anyMap()))
+            .thenReturn(AgentActionPolicy.Decision.allowed("Allowed"));
     }
 
     @Test
