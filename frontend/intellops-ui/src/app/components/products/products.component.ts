@@ -264,6 +264,7 @@ export class ProductsComponent implements OnInit {
   totalPages = signal(0);
   private pageSize = 12;
   private categoryParam = '';
+  private allProducts: Product[] = [];
 
   constructor(
     private productService: ProductService,
@@ -280,21 +281,22 @@ export class ProductsComponent implements OnInit {
       if (params['category']) {
         this.categoryParam = params['category'];
         this.selectedCategory = params['category'];
-        this.loadByCategory();
-      } else if (this.route.snapshot.url.length === 0 || !this.route.snapshot.url[0]?.path) {
-        this.loadProducts();
       } else {
-        this.loadProducts();
+        this.categoryParam = '';
+        this.selectedCategory = '';
       }
+      this.currentPage.set(0);
+      this.loadAllProducts();
     });
 
     this.route.queryParams.subscribe(qp => {
       if (qp['q']) {
         this.searchQuery = qp['q'];
-        this.search();
       } else {
-        this.loadProducts();
+        this.searchQuery = '';
       }
+      this.currentPage.set(0);
+      this.loadAllProducts();
     });
   }
 
@@ -307,29 +309,49 @@ export class ProductsComponent implements OnInit {
   }
 
   loadProducts() {
-    this.loading.set(true);
-    const skip = this.currentPage() * this.pageSize;
-    const params: any = { limit: this.pageSize, skip };
-    if (this.sortBy) { params.sortBy = this.sortBy; params.order = this.sortOrder; }
-
-    this.productService.getProducts(params).subscribe({
-      next: res => {
-        this.products = res.products;
-        this.totalProducts.set(res.total);
-        this.totalPages.set(Math.ceil(res.total / this.pageSize));
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false)
-    });
+    this.currentPage.set(0);
+    this.loadAllProducts();
   }
 
-  loadByCategory() {
+  loadAllProducts() {
     this.loading.set(true);
-    this.productService.getCategoryProducts(this.categoryParam).subscribe({
+    this.productService.getProducts({ limit: 194 }).subscribe({
       next: res => {
-        this.products = res.products;
-        this.totalProducts.set(res.total);
-        this.totalPages.set(1);
+        this.allProducts = res.products;
+        let filtered = [...this.allProducts];
+
+        if (this.categoryParam) {
+          filtered = filtered.filter(product =>
+            product.category.toLowerCase() === this.categoryParam.toLowerCase()
+          );
+        }
+
+        const query = this.searchQuery.trim().toLowerCase();
+        if (query) {
+          filtered = filtered.filter(product =>
+            `${product.title} ${product.description} ${product.brand} ${product.category}`
+              .toLowerCase()
+              .includes(query)
+          );
+        }
+
+        if (this.sortBy) {
+          const direction = this.sortOrder === 'asc' ? 1 : -1;
+          filtered.sort((a, b) => {
+            if (this.sortBy === 'title') {
+              return a.title.localeCompare(b.title) * direction;
+            }
+            const left = Number((a as any)[this.sortBy]) || 0;
+            const right = Number((b as any)[this.sortBy]) || 0;
+            return (left - right) * direction;
+          });
+        }
+
+        this.totalProducts.set(filtered.length);
+        this.totalPages.set(Math.ceil(filtered.length / this.pageSize));
+        this.currentPage.set(Math.min(this.currentPage(), Math.max(0, this.totalPages() - 1)));
+        const start = this.currentPage() * this.pageSize;
+        this.products = filtered.slice(start, start + this.pageSize);
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
@@ -337,29 +359,18 @@ export class ProductsComponent implements OnInit {
   }
 
   search() {
-    if (!this.searchQuery.trim()) return this.loadProducts();
-    this.loading.set(true);
     this.currentPage.set(0);
-    this.productService.searchProducts(this.searchQuery, this.pageSize, 0).subscribe({
-      next: res => {
-        this.products = res.products;
-        this.totalProducts.set(res.total);
-        this.totalPages.set(Math.ceil(res.total / this.pageSize));
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false)
-    });
+    this.loadAllProducts();
   }
 
   onCategoryChange() {
     this.currentPage.set(0);
     if (this.selectedCategory) {
       this.categoryParam = this.selectedCategory;
-      this.loadByCategory();
     } else {
       this.categoryParam = '';
-      this.loadProducts();
     }
+    this.loadAllProducts();
   }
 
   clearSearch() {

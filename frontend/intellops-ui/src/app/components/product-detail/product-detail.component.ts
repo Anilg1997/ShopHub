@@ -27,7 +27,7 @@ import { AuthService } from '../../services/auth.service';
           <div class="main-image">
             <img [src]="selectedImage() || p.thumbnail" [alt]="p.title">
             <span class="discount-badge" *ngIf="p.discountPercentage > 0">-{{ p.discountPercentage | number:'1.0-0' }}%</span>
-            <button class="view-3d-button" type="button" (click)="openTryOn()">
+            <button class="view-3d-button" type="button" *ngIf="isTryOnEligible(p)" (click)="openTryOn()">
               <i class="fas fa-cube"></i>
               <span>3D preview</span>
             </button>
@@ -758,6 +758,14 @@ export class ProductDetailComponent implements OnInit {
         image: this.selectedImage() || product?.thumbnail
       }
     });
+  }
+
+  isTryOnEligible(product: Product): boolean {
+    const text = `${product.category} ${product.title} ${product.tags?.join(' ') || ''}`.toLowerCase();
+    return (
+      /^(mens-shirts|womens-dresses|tops|womens-tops|shirts|dress)/.test(product.category.toLowerCase()) ||
+      /(shirt|blouse|top|dress|kurta|hoodie|jacket|sweater|t-shirt|tshirt)/.test(text)
+    );
   }
 
   closeTryOn() {

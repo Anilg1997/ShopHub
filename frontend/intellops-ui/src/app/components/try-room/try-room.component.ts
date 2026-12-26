@@ -60,22 +60,14 @@ import { CartService } from '../../services/cart.service';
 
           <div class="person-preview" [class.has-photo]="!!personPhoto()">
             <img *ngIf="personPhoto()" class="person-photo" [src]="personPhoto()" alt="Your uploaded fitting photo">
-
-            <div *ngIf="!personPhoto()" class="premium-avatar" aria-label="Sample 3D model">
-              <div class="avatar-halo"></div>
-              <div class="avatar-head">
-                <span class="hair"></span>
-                <span class="face"></span>
-              </div>
-              <div class="avatar-neck"></div>
-              <div class="avatar-torso"></div>
-              <div class="avatar-arm avatar-arm-left"></div>
-              <div class="avatar-arm avatar-arm-right"></div>
-              <div class="avatar-leg avatar-leg-left"></div>
-              <div class="avatar-leg avatar-leg-right"></div>
+            <div class="photo-required" *ngIf="!personPhoto()">
+              <span><i class="fas fa-camera"></i></span>
+              <strong>Upload your photo to begin</strong>
+              <p>The garment preview will appear only on your uploaded image.</p>
+              <button type="button" (click)="openPhotoPicker(photoInput)">Upload photo</button>
             </div>
 
-            <div class="garment-preview" *ngIf="selectedProduct() as product"
+            <div class="garment-preview" *ngIf="personPhoto() && selectedProduct() as product"
                  [class.with-person-photo]="!!personPhoto()">
               <div class="garment-shadow"></div>
               <img [src]="selectedImage() || product.thumbnail" [alt]="product.title">
@@ -159,7 +151,7 @@ import { CartService } from '../../services/cart.service';
             <span>{{ product.title }}</span>
           </div>
 
-          <button type="button" class="add-fitted-product" [disabled]="!selectedProduct()" (click)="addToCart()">
+          <button type="button" class="add-fitted-product" [disabled]="!selectedProduct() || !personPhoto()" (click)="addToCart()">
             <i class="fas fa-cart-plus"></i>
             Add fitted item
           </button>
@@ -303,6 +295,26 @@ import { CartService } from '../../services/cart.service';
       overflow: hidden;
     }
     .person-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+    .photo-required {
+      position: absolute; inset: 58px 18px 78px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; border: 1px dashed rgba(37,99,235,.32); border-radius: 28px;
+      background: rgba(255,255,255,.78); backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(30,58,138,.10);
+    }
+    .photo-required > span {
+      width: 64px; height: 64px; display: grid; place-items: center;
+      border-radius: 22px; margin-bottom: 1rem;
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;
+      box-shadow: 0 16px 30px rgba(37,99,235,.24);
+      font-size: 1.25rem;
+    }
+    .photo-required strong { color: var(--gray-900); font-size: 1rem; }
+    .photo-required p { max-width: 260px; color: var(--gray-500); font-size: .78rem; margin: .35rem 0 1rem; }
+    .photo-required button {
+      border: none; border-radius: 999px; padding: .72rem 1.1rem;
+      background: var(--primary); color: white; font-weight: 800; cursor: pointer;
+    }
     .premium-avatar { position: absolute; inset: 0; }
     .avatar-halo {
       position: absolute; width: 290px; height: 290px; left: 20px; top: 60px;
@@ -456,11 +468,13 @@ export class TryRoomComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.productService.getProducts({ limit: 30 }).subscribe(page => {
-      this.products.set(page.products);
+    this.productService.getProducts({ limit: 194 }).subscribe(page => {
+      const eligible = page.products.filter(product => this.isTryOnEligible(product));
+      this.products.set(eligible);
       const productId = Number(this.route.snapshot.queryParamMap.get('productId'));
       const image = this.route.snapshot.queryParamMap.get('image');
-      const selected = page.products.find(product => product.id === productId) || page.products[0] || null;
+      const requested = eligible.find(product => product.id === productId);
+      const selected = requested || eligible[0] || null;
       this.selectedProduct.set(selected);
       this.selectedImage.set(image || selected?.thumbnail || '');
     });
@@ -469,6 +483,18 @@ export class TryRoomComponent implements OnInit {
   selectProduct(product: Product) {
     this.selectedProduct.set(product);
     this.selectedImage.set(product.thumbnail);
+  }
+
+  isTryOnEligible(product: Product): boolean {
+    const text = `${product.category} ${product.title} ${product.tags?.join(' ') || ''}`.toLowerCase();
+    return (
+      /^(mens-shirts|womens-dresses|tops|womens-tops|shirts|dress)/.test(product.category.toLowerCase()) ||
+      /(shirt|blouse|top|dress|kurta|hoodie|jacket|sweater|t-shirt|tshirt)/.test(text)
+    );
+  }
+
+  openPhotoPicker(input: HTMLInputElement) {
+    input?.click();
   }
 
   getPrice(product: Product): number {
