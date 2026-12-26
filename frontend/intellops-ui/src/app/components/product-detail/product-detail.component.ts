@@ -27,6 +27,10 @@ import { AuthService } from '../../services/auth.service';
           <div class="main-image">
             <img [src]="selectedImage() || p.thumbnail" [alt]="p.title">
             <span class="discount-badge" *ngIf="p.discountPercentage > 0">-{{ p.discountPercentage | number:'1.0-0' }}%</span>
+            <button class="view-3d-button" type="button" (click)="openTryOn()">
+              <i class="fas fa-cube"></i>
+              <span>3D preview</span>
+            </button>
           </div>
           <div class="thumbnail-row">
             <button *ngFor="let img of getAllImages(p)" class="thumb" [class.active]="selectedImage() === img"
@@ -198,6 +202,84 @@ import { AuthService } from '../../services/auth.service';
             <p>Your review has been submitted successfully.</p>
             <button class="btn btn-secondary" (click)="resetReviewForm()">
               <i class="fas fa-plus"></i> Write Another Review
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tryon-backdrop" *ngIf="tryOnOpen()" role="dialog" aria-modal="true" aria-label="Virtual try-on">
+      <div class="tryon-modal">
+        <div class="tryon-header">
+          <div>
+            <span class="tryon-kicker"><i class="fas fa-wand-magic-sparkles"></i> Virtual fitting room</span>
+            <h2>Try on {{ product()?.title }}</h2>
+          </div>
+          <button type="button" class="tryon-close" (click)="closeTryOn()" aria-label="Close virtual try-on">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="tryon-grid">
+          <div class="tryon-stage" [style.--tryon-zoom]="tryOnZoom()" [style.--tryon-rotation]="tryOnRotation() + 'deg'">
+            <div class="tryon-grid-floor"></div>
+            <div class="tryon-model" [class.with-photo]="!!tryOnPhoto()">
+              <img *ngIf="tryOnPhoto()" class="person-photo" [src]="tryOnPhoto()" alt="Your uploaded preview">
+              <div *ngIf="!tryOnPhoto()" class="default-avatar">
+                <div class="avatar-head"></div>
+                <div class="avatar-neck"></div>
+                <div class="avatar-body"></div>
+                <div class="avatar-arm left"></div>
+                <div class="avatar-arm right"></div>
+                <div class="avatar-leg left"></div>
+                <div class="avatar-leg right"></div>
+              </div>
+              <div class="tryon-garment" [class.shirt-preview]="isGarmentPreview()">
+                <img [src]="selectedImage() || product()?.thumbnail" [alt]="product()?.title">
+              </div>
+            </div>
+            <div class="stage-controls">
+              <button type="button" title="Rotate left" (click)="rotateTryOn(-15)"><i class="fas fa-rotate-left"></i></button>
+              <button type="button" title="Reset view" (click)="resetTryOnView()"><i class="fas fa-crosshairs"></i></button>
+              <button type="button" title="Rotate right" (click)="rotateTryOn(15)"><i class="fas fa-rotate-right"></i></button>
+            </div>
+          </div>
+
+          <div class="tryon-controls">
+            <div class="control-section">
+              <label>Upload your photo</label>
+              <p>Add a full or upper-body photo for a personal preview.</p>
+              <input #photoInput type="file" accept="image/*" (change)="onTryOnPhotoSelected($event)" hidden>
+              <button type="button" class="upload-photo" (click)="photoInput.click()">
+                <i class="fas fa-camera"></i>
+                {{ tryOnPhoto() ? 'Change photo' : 'Upload photo' }}
+              </button>
+            </div>
+
+            <div class="control-section">
+              <label>Choose size</label>
+              <div class="size-options">
+                <button type="button" *ngFor="let size of tryOnSizes"
+                        [class.active]="tryOnSize() === size"
+                        (click)="tryOnSize.set(size)">
+                  {{ size }}
+                </button>
+              </div>
+            </div>
+
+            <div class="control-section">
+              <label>Product fit <strong>{{ tryOnZoom() === 1 ? '100%' : (tryOnZoom() * 100 | number:'1.0-0') + '%' }}</strong></label>
+              <input class="zoom-range" type="range" min="0.85" max="1.25" step="0.05"
+                     [value]="tryOnZoom()" (input)="setTryOnZoom($event)">
+            </div>
+
+            <div class="tryon-note">
+              <i class="fas fa-circle-info"></i>
+              <span>This is an interactive visual fit preview. Real fabric drape and exact body measurements may vary.</span>
+            </div>
+
+            <button type="button" class="btn btn-primary tryon-add" (click)="addTryOnToCart()">
+              <i class="fas fa-cart-plus"></i> Add size {{ tryOnSize() }} to cart
             </button>
           </div>
         </div>
@@ -410,6 +492,152 @@ import { AuthService } from '../../services/auth.service';
       h4 { font-size: 1.125rem; color: var(--gray-900); margin-bottom: 0.25rem; }
       p { color: var(--gray-500); font-size: 0.875rem; margin-bottom: 1.25rem; }
     }
+
+    .view-3d-button {
+      position: absolute; right: 16px; bottom: 16px;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      border: 1px solid rgba(255,255,255,0.35); border-radius: 9999px;
+      background: rgba(15,23,42,0.88); color: white;
+      backdrop-filter: blur(8px); padding: 0.625rem 1rem;
+      font-weight: 700; cursor: pointer; box-shadow: 0 10px 30px rgba(15,23,42,0.25);
+      i { color: #60a5fa; }
+      &:hover { transform: translateY(-2px); background: #0f172a; }
+    }
+
+    .tryon-backdrop {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15,23,42,0.72); backdrop-filter: blur(10px);
+      padding: 1.5rem;
+    }
+    .tryon-modal {
+      width: min(980px, 100%); max-height: calc(100vh - 3rem); overflow-y: auto;
+      background: var(--card-bg); border-radius: 24px;
+      border: 1px solid var(--gray-200); box-shadow: 0 30px 80px rgba(15,23,42,0.35);
+    }
+    .tryon-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+      h2 { font-size: 1.25rem; margin-top: 0.2rem; }
+    }
+    .tryon-kicker {
+      color: var(--primary); font-size: 0.75rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .tryon-close {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: var(--gray-100); color: var(--gray-700); cursor: pointer;
+    }
+    .tryon-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.75fr); }
+    .tryon-stage {
+      position: relative; min-height: 520px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 38%, #ffffff 0, #eef4ff 52%, #dbeafe 100%);
+      perspective: 900px;
+    }
+    [data-theme="dark"] .tryon-stage {
+      background: radial-gradient(circle at 50% 38%, #334155 0, #1e293b 52%, #0f172a 100%);
+    }
+    .tryon-grid-floor {
+      position: absolute; left: 8%; right: 8%; bottom: 38px; height: 160px;
+      background: repeating-linear-gradient(90deg, rgba(37,99,235,0.08) 0 1px, transparent 1px 32px),
+                  repeating-linear-gradient(0deg, rgba(37,99,235,0.08) 0 1px, transparent 1px 32px);
+      transform: rotateX(68deg); transform-origin: bottom;
+      mask-image: linear-gradient(to bottom, transparent, black);
+    }
+    .tryon-model {
+      position: relative; width: 260px; height: 430px;
+      transform: rotateY(var(--tryon-rotation)) scale(var(--tryon-zoom));
+      transform-style: preserve-3d; transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+      filter: drop-shadow(0 24px 18px rgba(15,23,42,0.22));
+    }
+    .default-avatar { position: absolute; inset: 0; }
+    .avatar-head {
+      position: absolute; width: 82px; height: 96px; left: 89px; top: 8px;
+      border-radius: 48% 48% 44% 44%; background: linear-gradient(135deg, #d9a07a, #f2c4a3);
+      box-shadow: inset -12px 0 20px rgba(99,55,43,0.08);
+    }
+    .avatar-neck {
+      position: absolute; width: 44px; height: 44px; left: 108px; top: 92px;
+      background: #dda181; border-radius: 10px;
+    }
+    .avatar-body {
+      position: absolute; width: 150px; height: 190px; left: 55px; top: 124px;
+      border-radius: 60px 60px 28px 28px; background: linear-gradient(90deg, #243b53, #dce8f3 50%, #243b53);
+    }
+    .avatar-arm {
+      position: absolute; width: 42px; height: 168px; top: 138px;
+      border-radius: 30px; background: #dda181;
+    }
+    .avatar-arm.left { left: 26px; transform: rotate(7deg); }
+    .avatar-arm.right { right: 26px; transform: rotate(-7deg); }
+    .avatar-leg {
+      position: absolute; width: 64px; height: 145px; top: 300px;
+      border-radius: 24px 24px 18px 18px; background: #1e293b;
+    }
+    .avatar-leg.left { left: 65px; }
+    .avatar-leg.right { right: 65px; }
+    .person-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center top; border-radius: 120px 120px 18px 18px;
+    }
+    .tryon-garment {
+      position: absolute; left: 50%; top: 112px; width: 190px; height: 190px;
+      transform: translateX(-50%) translateZ(18px);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tryon-garment img {
+      width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 10px 10px rgba(15,23,42,0.22));
+      mix-blend-mode: multiply;
+    }
+    .tryon-model.with-photo .tryon-garment { top: 95px; width: 210px; height: 210px; }
+    .stage-controls {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 0.5rem; padding: 0.375rem;
+      background: rgba(15,23,42,0.82); border-radius: 9999px;
+      button {
+        width: 38px; height: 38px; border: none; border-radius: 50%;
+        background: transparent; color: white; cursor: pointer;
+        &:hover { background: rgba(255,255,255,0.15); }
+      }
+    }
+    .tryon-controls {
+      padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .control-section {
+      label { display: flex; justify-content: space-between; font-size: 0.8125rem; font-weight: 800; color: var(--gray-800); }
+      p { color: var(--gray-500); font-size: 0.75rem; margin: 0.25rem 0 0.75rem; }
+    }
+    .upload-photo {
+      width: 100%; padding: 0.75rem 1rem; border-radius: 12px;
+      border: 1px dashed var(--primary); background: var(--primary-50);
+      color: var(--primary); font-weight: 700; cursor: pointer;
+    }
+    .size-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-top: 0.625rem;
+      button {
+        height: 42px; border: 1px solid var(--gray-200); border-radius: 10px;
+        background: var(--card-bg); color: var(--gray-700); font-weight: 700; cursor: pointer;
+        &.active { border-color: var(--primary); background: var(--primary); color: white; }
+      }
+    }
+    .zoom-range { width: 100%; accent-color: var(--primary); margin-top: 0.75rem; }
+    .tryon-note {
+      display: flex; gap: 0.625rem; padding: 0.875rem;
+      border-radius: 12px; background: var(--gray-50); color: var(--gray-600);
+      font-size: 0.75rem; line-height: 1.5;
+      i { color: var(--primary); margin-top: 0.2rem; }
+    }
+    .tryon-add { width: 100%; justify-content: center; margin-top: auto; }
+
+    @media (max-width: 760px) {
+      .tryon-backdrop { padding: 0; align-items: flex-end; }
+      .tryon-modal { max-height: 94vh; border-radius: 24px 24px 0 0; }
+      .tryon-grid { grid-template-columns: 1fr; }
+      .tryon-stage { min-height: 420px; }
+      .tryon-model { width: 220px; height: 390px; }
+    }
+
     .loading-state { display: flex; align-items: center; gap: 0.5rem; }
   `]
 })
@@ -424,6 +652,12 @@ export class ProductDetailComponent implements OnInit {
   reviewSubmitted = signal(false);
   reviewError = signal('');
   localReviews = signal<Review[]>([]);
+  tryOnOpen = signal(false);
+  tryOnPhoto = signal('');
+  tryOnRotation = signal(0);
+  tryOnZoom = signal(1);
+  tryOnSize = signal('M');
+  tryOnSizes = ['XS', 'S', 'M', 'L', 'XL'];
 
   constructor(
     private route: ActivatedRoute,
@@ -514,6 +748,52 @@ export class ProductDetailComponent implements OnInit {
     this.reviewRating.set(0);
     this.reviewComment = '';
     this.reviewError.set('');
+  }
+
+  openTryOn() {
+    this.tryOnOpen.set(true);
+  }
+
+  closeTryOn() {
+    this.tryOnOpen.set(false);
+  }
+
+  isGarmentPreview(): boolean {
+    const product = this.product();
+    if (!product) return false;
+    const text = `${product.category} ${product.title} ${product.tags?.join(' ') || ''}`.toLowerCase();
+    return /(shirt|top|dress|jacket|hoodie|sweater|pant|jean|trouser|skirt|fashion|clothing|wear)/.test(text);
+  }
+
+  onTryOnPhotoSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+    reader.onload = () => this.tryOnPhoto.set(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  }
+
+  rotateTryOn(delta: number) {
+    this.tryOnRotation.update(rotation => Math.max(-60, Math.min(60, rotation + delta)));
+  }
+
+  resetTryOnView() {
+    this.tryOnRotation.set(0);
+    this.tryOnZoom.set(1);
+  }
+
+  setTryOnZoom(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.tryOnZoom.set(Number(input.value));
+  }
+
+  addTryOnToCart() {
+    const product = this.product();
+    if (!product) return;
+    this.cartService.addItem(product, this.quantity());
+    this.closeTryOn();
   }
 
   addToCart(product: Product) {
