@@ -352,3 +352,33 @@ select.form-control {
 [data-theme="dark"] .empty-state .empty-icon { background: var(--gray-200); }
 [data-theme="dark"] [data-theme] .empty-state i { color: var(--gray-500); }
 [data-theme="dark"] .empty-state i { color: var(--gray-500); }
+
+/* Shared 3D depth effects */
+.shop-main {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.product-card,
+.deal-card,
+.category-card,
+.spec-card,
+.review-card,
+.info-card,
+.stat-card,
+.order-card {
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(.2,.8,.2,1), box-shadow 0.28s ease;
+}
+
+.product-card:hover,
+.deal-card:hover,
+.category-card:hover,
+.spec-card:hover,
+.review-card:hover,
+.info-card:hover,
+.stat-card:hover,
+.order-card:hover {
+  transform: translateY(-5px) rotateX(1deg) rotateY(-0.7deg);
+  box-shadow: 0 18px 38px rgba(15,23,42,0.12);
+}

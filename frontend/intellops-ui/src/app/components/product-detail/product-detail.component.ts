@@ -751,7 +751,13 @@ export class ProductDetailComponent implements OnInit {
   }
 
   openTryOn() {
-    this.tryOnOpen.set(true);
+    const product = this.product();
+    this.router.navigate(['/try-room'], {
+      queryParams: {
+        productId: product?.id,
+        image: this.selectedImage() || product?.thumbnail
+      }
+    });
   }
 
   closeTryOn() {

@@ -47,6 +47,10 @@ import { CartComponent } from '../cart/cart.component';
             <a routerLink="/categories" routerLinkActive="active">
               <i class="fas fa-th-large"></i> Categories
             </a>
+            <a routerLink="/try-room" routerLinkActive="active" class="try-room-nav">
+              <i class="fas fa-person-rays"></i> Try Room
+              <span class="try-room-badge">3D</span>
+            </a>
             <a routerLink="/agent" routerLinkActive="active" class="agent-nav">
               <i class="fas fa-robot"></i> AI Agent
               <span class="ai-badge">AI</span>
@@ -215,6 +219,10 @@ import { CartComponent } from '../cart/cart.component';
           <a routerLink="/categories" (click)="showMobileMenu.set(false)" routerLinkActive="active">
             <i class="fas fa-th-large"></i> Categories
           </a>
+          <a routerLink="/try-room" (click)="showMobileMenu.set(false)" routerLinkActive="active">
+            <i class="fas fa-person-rays"></i> Try Room
+            <span class="mobile-ai-badge">3D</span>
+          </a>
           <a routerLink="/wishlist" (click)="showMobileMenu.set(false)" routerLinkActive="active">
             <i class="fas fa-heart"></i> Wishlist
           </a>
@@ -322,6 +330,13 @@ import { CartComponent } from '../cart/cart.component';
       i { font-size: 0.875rem; }
       &:hover { background: var(--gray-100); color: var(--gray-900); }
       &.active { background: var(--primary-50); color: var(--primary); font-weight: 600; }
+    }
+    .try-room-nav { position: relative; }
+    .try-room-badge {
+      padding: 0.08rem 0.35rem; border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #8b5cf6);
+      color: white; font-size: 0.56rem; font-weight: 800;
+      box-shadow: 0 4px 10px rgba(37,99,235,.22);
     }
 
     .header-actions { display: flex; align-items: center; gap: 0.5rem; }
