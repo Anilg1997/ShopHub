@@ -12,6 +12,24 @@ A full-stack microservices e-commerce platform with an **autonomous AI Shopping 
 
 ---
 
+## Latest Changes
+
+- Migrated all 8 Maven modules and Dockerfiles from Java 17 to Java 21 (Temurin).
+- `mvn compile` succeeds for all modules; `mvn test` passes (19 tests, 0 failures).
+- README, DEPLOY.md, and Dockerfiles updated to reflect Java 21.
+- Committed as `6b92376` on `main` and pushed to origin.
+
+## Pending / Known Limitations
+
+- Premium glassmorphism UI redesign: not started.
+- 3D product viewer (Three.js, GLB): not started.
+- AI virtual try-on FastAPI service interface: not started.
+- Browser automation and OIDC integration: not started.
+- Redis, Kubernetes/Terraform, and observability: not started.
+- Full-stack run requires Docker and a configured `.env`.
+
+---
+
 ## 🤖 What Makes This Different
 
 ShopHub's agent **takes autonomous corrective action** — a significant advancement over typical RAG chatbots:
