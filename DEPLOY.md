@@ -8,7 +8,7 @@ document for cloud deployment planning.
 Required:
 - Docker Desktop or Docker Engine with Compose v2
 - 8 GB memory for Ollama, Kafka, PostgreSQL, and Spring services
-- Java 17 for local Maven builds
+- Java 21 for local Maven builds
 - Node.js 18+ for Angular builds
 
 ## Local Deployment

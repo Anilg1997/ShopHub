@@ -2,7 +2,7 @@
 
 A full-stack microservices e-commerce platform with an **autonomous AI Shopping Agent** that goes beyond answering questions — it proactively detects and resolves order issues automatically.
 
-![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat&logo=openjdk&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?style=flat&logo=springboot&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-17-DD0031?style=flat&logo=angular&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-24-2496ED?style=flat&logo=docker&logoColor=white)
@@ -66,7 +66,7 @@ This is event-driven automation — the agent subscribes to Kafka topics (`order
 
 ### Prerequisites
 - **Docker** & **Docker Compose** v2+
-- **Java 17** (for building locally)
+- **Java 21** (for building locally)
 - **Node.js 18+** (for frontend)
 - **Git**
 
@@ -315,7 +315,7 @@ agent.events → Notification Service (triggers n8n workflows)
 ### Backend
 | Technology | Purpose | Version |
 |------------|---------|---------|
-| **Java** | Runtime | 17 |
+| **Java** | Runtime | 21 |
 | **Spring Boot** | Microservice framework | 3.2.5 |
 | **Spring Cloud Gateway** | API Gateway & routing | 2023.0.1 |
 | **Spring Data JPA** | ORM & database access | 3.2.5 |

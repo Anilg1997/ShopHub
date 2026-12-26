@@ -1,5 +1,5 @@
 # Multi-stage build for Agent Service
-FROM eclipse-temurin:17-jdk-alpine AS builder
+FROM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /app
 COPY backend/agent-service/pom.xml ./backend/agent-service/
 COPY backend/agent-service/src ./backend/agent-service/src
@@ -8,7 +8,7 @@ RUN apk add --no-cache maven && \
     cd backend/agent-service && \
     mvn clean package -DskipTests -q
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 RUN apk add --no-cache curl
 COPY --from=builder /app/backend/agent-service/target/*.jar app.jar

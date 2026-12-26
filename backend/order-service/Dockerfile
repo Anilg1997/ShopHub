@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk-alpine AS builder
+FROM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /app
 COPY backend/order-service/pom.xml ./backend/order-service/
 COPY backend/order-service/src ./backend/order-service/src
@@ -7,7 +7,7 @@ RUN apk add --no-cache maven && \
     cd backend/order-service && \
     mvn clean package -DskipTests -q
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 RUN apk add --no-cache curl
 COPY --from=builder /app/backend/order-service/target/*.jar app.jar
